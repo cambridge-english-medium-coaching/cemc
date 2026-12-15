@@ -204,9 +204,11 @@ body.host_version .first-section .lead {
 }
 
 .first-section h2 strong {
-	color: var(--cemc-white);
+	color: rgba(255, 255, 255, 0.68);
 	font-weight: 700;
+	text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 	text-decoration: underline;
+	text-decoration-color: rgba(255, 255, 255, 0.55);
 	text-decoration-thickness: 3px;
 	text-underline-offset: 8px;
 }

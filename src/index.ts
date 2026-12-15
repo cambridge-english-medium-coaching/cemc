@@ -109,7 +109,15 @@ function getEdgeCache(): Cache | null {
 	}
 }
 
+const MEMORY_CACHE_TTL_MS = 15_000;
+let memoryContentCache: {
+	content: SiteContent;
+	source: HybridDataSource;
+	expiresAt: number;
+} | null = null;
+
 async function purgePublicPageCache(origin: string): Promise<void> {
+	memoryContentCache = null;
 	const cache = getEdgeCache();
 	if (!cache) return;
 	await Promise.all(
@@ -122,18 +130,31 @@ async function purgePublicPageCache(origin: string): Promise<void> {
 async function loadHybridSiteContent(
 	env: Env,
 ): Promise<{ content: SiteContent; source: HybridDataSource }> {
+	const now = Date.now();
+	if (memoryContentCache && now < memoryContentCache.expiresAt) {
+		return { content: memoryContentCache.content, source: memoryContentCache.source };
+	}
+
 	const supaEnv = env as Env & SupabaseRuntimeEnv;
 	const d1Ahead = await isD1SyncPending(env.DB);
+	let resolved: { content: SiteContent; source: HybridDataSource };
 	if (d1Ahead) {
-		return { content: await loadSiteContent(env.DB), source: "d1-authoritative" };
-	}
-	if (isSupabaseReadConfigured(supaEnv)) {
+		resolved = { content: await loadSiteContent(env.DB), source: "d1-authoritative" };
+	} else if (isSupabaseReadConfigured(supaEnv)) {
 		const remote = await loadSiteContentFromSupabase(supaEnv);
-		if (remote) {
-			return { content: remote, source: "supabase" };
-		}
+		resolved = remote
+			? { content: remote, source: "supabase" }
+			: { content: await loadSiteContent(env.DB), source: "d1-fallback" };
+	} else {
+		resolved = { content: await loadSiteContent(env.DB), source: "d1-fallback" };
 	}
-	return { content: await loadSiteContent(env.DB), source: "d1-fallback" };
+
+	memoryContentCache = {
+		content: resolved.content,
+		source: resolved.source,
+		expiresAt: Date.now() + MEMORY_CACHE_TTL_MS,
+	};
+	return resolved;
 }
 
 async function finalizeAdminWrite(
