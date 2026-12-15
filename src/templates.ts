@@ -174,18 +174,6 @@ function renderLoginModal(): string {
 	</div>`;
 }
 
-function renderPreloader(): string {
-	return `<!-- LOADER -->
-	<div id="preloader">
-		<div class="loader-container">
-			<div class="progress-br float shadow">
-				<div class="progress__item"></div>
-			</div>
-		</div>
-	</div>
-	<!-- END LOADER -->`;
-}
-
 function renderHeader(content: SiteContent, activePage: PageSlug): string {
 	const logoUrl = resolveAssetUrl(s(content, "logo_url", "/images/logo.svg"), "/images/logo.svg");
 	const linksHtml = content.navLinks
@@ -267,7 +255,7 @@ function renderTestimonials(
 function renderLogosSection(): string {
 	const logos = [1, 2, 3, 4, 5, 6]
 		.map(
-			(i) => `<div class="col-md-2 col-sm-2 col-xs-6 wow fadeInUp">
+			(i) => `<div class="col-md-2 col-sm-2 col-xs-6">
                     <a href="#"><img src="/images/logo_0${i}.png" alt="" class="img-repsonsive"></a>
                 </div>`,
 		)
@@ -390,7 +378,6 @@ export function renderIndexPage(content: SiteContent): string {
 
 	return `${renderHead(content, s(content, "site_title", "Limestone English Medium Coaching"))}
 <body class="host_version">
-	${renderPreloader()}
 	${renderHeader(content, "index")}
 
 	<div id="carouselExampleControls" class="carousel slide bs-slider box-slider" data-ride="carousel" data-pause="hover" data-interval="false" >
@@ -488,7 +475,6 @@ export function renderServicesPage(content: SiteContent): string {
 
 	return `${renderHead(content, s(content, "site_title", "Limestone English Medium Coaching"))}
 <body class="host_version">
-	${renderPreloader()}
 	${renderHeader(content, "services")}
 
 	<div class="all-title-box">
@@ -541,7 +527,6 @@ export function renderPricingPage(content: SiteContent): string {
 	return `${renderHead(content, s(content, "pricing_page_title", "SmartEDU - Education Responsive HTML5 Template"))}
 <body class="host_version">
 	${renderLoginModal()}
-	${renderPreloader()}
 	${renderHeader(content, "pricing")}
 
 	<div class="all-title-box">
@@ -610,7 +595,6 @@ export function renderBooksPage(content: SiteContent): string {
 
 	return `${renderHead(content, s(content, "site_title", "Limestone English Medium Coaching"))}
 <body class="host_version">
-	${renderPreloader()}
 	${renderHeader(content, "books")}
 
 	<div class="all-title-box">
@@ -675,7 +659,6 @@ export function renderContactPage(content: SiteContent): string {
 	return `${renderHead(content, s(content, "secondary_page_title", "LIMESTONE"))}
 <body class="host_version">
 	${renderLoginModal()}
-	${renderPreloader()}
 	${renderHeader(content, "contact")}
 
 	<div class="all-title-box">
@@ -718,7 +701,6 @@ export function renderTutorialPage(content: SiteContent): string {
 	return `${renderHead(content, s(content, "secondary_page_title", "LIMESTONE"))}
 <body class="host_version">
 	${renderLoginModal()}
-	${renderPreloader()}
 	${renderHeader(content, "tutorial")}
 
 	<div class="all-title-box">

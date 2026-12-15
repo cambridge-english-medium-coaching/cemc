@@ -109,6 +109,7 @@ function getEdgeCache(): Cache | null {
 	}
 }
 
+const EDGE_CACHE_VERSION = "v2";
 const MEMORY_CACHE_TTL_MS = 15_000;
 let memoryContentCache: {
 	content: SiteContent;
@@ -116,14 +117,16 @@ let memoryContentCache: {
 	expiresAt: number;
 } | null = null;
 
+function buildEdgeCacheKey(origin: string, routePath: string): Request {
+	return new Request(`${origin}${routePath}?__v=${EDGE_CACHE_VERSION}`, { method: "GET" });
+}
+
 async function purgePublicPageCache(origin: string): Promise<void> {
 	memoryContentCache = null;
 	const cache = getEdgeCache();
 	if (!cache) return;
 	await Promise.all(
-		Object.keys(PAGE_ROUTES).map((routePath) =>
-			cache.delete(new Request(`${origin}${routePath}`, { method: "GET" })),
-		),
+		Object.keys(PAGE_ROUTES).map((routePath) => cache.delete(buildEdgeCacheKey(origin, routePath))),
 	);
 }
 
@@ -474,7 +477,7 @@ export default {
 			const pageSlug = PAGE_ROUTES[url.pathname];
 			if (pageSlug && (request.method === "GET" || request.method === "HEAD")) {
 				const cache = getEdgeCache();
-				const cacheKey = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
+				const cacheKey = buildEdgeCacheKey(url.origin, url.pathname);
 				if (cache) {
 					const cached = await cache.match(cacheKey);
 					if (cached) {

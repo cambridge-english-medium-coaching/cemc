@@ -24,6 +24,7 @@ describe("CEMC cloned site & D1 content editor", () => {
 			expect(html).toContain(expectedText);
 			expect(html).toContain('href="/contact"');
 			expect(html).not.toContain('href="contact.html"');
+			expect(html).not.toContain('id="preloader"');
 			expect(html).not.toContain("© 2018");
 		}
 

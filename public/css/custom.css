@@ -18,17 +18,10 @@ body {
 	color: var(--cemc-black);
 }
 
-/* Preloader */
-#preloader {
-	background-color: var(--cemc-black);
-}
-
-.loader-container:before,
-.loader-container:after,
-.progress-br .progress__item:before,
-.progress-br.shadow:before,
-.progress-br.shadow:after {
-	border-color: var(--cemc-white);
+/* Disable page-opening preloader overlay for instant render */
+#preloader,
+.preloader {
+	display: none !important;
 }
 
 /* Sticky BLACK Header Menu & CEMC Logo Fit */
