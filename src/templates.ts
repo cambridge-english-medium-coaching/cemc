@@ -17,6 +17,8 @@ function s(content: SiteContent, key: string, fallback = ""): string {
 }
 
 function renderHead(content: SiteContent, title: string): string {
+	const favUrl = sanitizeUrl(s(content, "favicon_url", "images/favicon.svg"), "images/favicon.svg");
+	const favType = favUrl.toLowerCase().endsWith(".svg") ? "image/svg+xml" : "image/x-icon";
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,7 +36,7 @@ function renderHead(content: SiteContent, title: string): string {
     <meta name="author" content="">
 
     <!-- Site Icons -->
-    <link rel="shortcut icon" href="${escapeHtml(sanitizeUrl(s(content, "favicon_url", "images/favicon.ico"), "images/favicon.ico"))}" type="image/x-icon" />
+    <link rel="shortcut icon" href="${escapeHtml(favUrl)}" type="${favType}" />
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 
     <!-- Bootstrap CSS -->
@@ -138,7 +140,7 @@ function renderPreloader(): string {
 }
 
 function renderHeader(content: SiteContent, activePage: PageSlug): string {
-	const logoUrl = sanitizeUrl(s(content, "logo_url", "images/logo.png"), "images/logo.png");
+	const logoUrl = sanitizeUrl(s(content, "logo_url", "images/logo.svg"), "images/logo.svg");
 	const linksHtml = content.navLinks
 		.filter((item) => item.is_active !== 0)
 		.map((item) => {
@@ -153,7 +155,7 @@ function renderHeader(content: SiteContent, activePage: PageSlug): string {
 		<nav class="navbar navbar-expand-lg navbar-light bg-light">
 			<div class="container-fluid">
 				<a class="navbar-brand" href="index.html">
-					<img src="${escapeHtml(logoUrl)}" alt="" />
+					<img src="${escapeHtml(logoUrl)}" alt="CEMC" style="max-height:54px;width:auto;" />
 				</a>
 				<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbars-host" aria-controls="navbars-rs-food" aria-expanded="false" aria-label="Toggle navigation">
 					<span class="icon-bar"></span>

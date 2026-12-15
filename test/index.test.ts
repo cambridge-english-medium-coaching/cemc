@@ -8,7 +8,7 @@ describe("CEMC cloned site & D1 content editor", () => {
 			year: "numeric",
 		}).format(new Date());
 		const checks: Array<[string, string]> = [
-			["https://example.com/", "Limestone"],
+			["https://example.com/", "images/logo.svg"],
 			["https://example.com/index.html", `All Rights Reserved. © ${currentYear}`],
 			["https://example.com/services.html", "A level Courses"],
 			["https://example.com/pricing.html", "PAYMENT INFORMATION"],

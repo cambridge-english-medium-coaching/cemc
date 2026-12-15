@@ -94,8 +94,8 @@ export const DEFAULT_SETTINGS: ReadonlyArray<[string, string, string, string, nu
 	["secondary_page_title", "LIMESTONE", "Contact / Tutorial Page Browser Title", "general", 3],
 	["meta_description", "", "SEO Meta Description", "general", 4],
 	["meta_keywords", "", "SEO Meta Keywords", "general", 5],
-	["logo_url", "images/logo.png", "Navbar Logo URL", "general", 6],
-	["favicon_url", "images/favicon.ico", "Favicon URL", "general", 7],
+	["logo_url", "images/logo.svg", "Navbar Logo URL", "general", 6],
+	["favicon_url", "images/favicon.svg", "Favicon URL", "general", 7],
 
 	["hero_bg_image", "images/slider-11.jpg", "Hero Background Image", "hero", 10],
 	["hero_heading_strong", "Limestone", "Hero Bold Prefix", "hero", 11],
