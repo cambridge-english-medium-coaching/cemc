@@ -1,2 +1,16 @@
-
 /** ADD YOUR AWESOME CODES HERE **/
+
+#carouselExampleControls.box-slider,
+#carouselExampleControls .carousel-inner,
+#carouselExampleControls .carousel-item,
+body.host_version .first-section {
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+}
+
+body.host_version .first-section {
+	background-size: cover !important;
+	background-position: center center !important;
+	background-repeat: no-repeat !important;
+}

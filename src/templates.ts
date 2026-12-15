@@ -335,8 +335,8 @@ function renderCopyrights(content: SiteContent): string {
 
 export function renderIndexPage(content: SiteContent): string {
 	const heroBg = sanitizeUrl(
-		s(content, "hero_bg_image", "images/slider-11.jpg"),
-		"images/slider-11.jpg",
+		s(content, "hero_bg_image", "images/hero-classroom.jpg"),
+		"images/hero-classroom.jpg",
 	);
 	const btn1Url = sanitizeUrl(s(content, "hero_btn1_url", "contact.html"), "contact.html");
 	const btn2Url = sanitizeUrl(s(content, "hero_btn2_url", "#"), "#");

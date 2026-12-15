@@ -9,6 +9,7 @@ describe("CEMC cloned site & D1 content editor", () => {
 		}).format(new Date());
 		const checks: Array<[string, string]> = [
 			["https://example.com/", "images/logo.svg"],
+			["https://example.com/", "images/hero-classroom.jpg"],
 			["https://example.com/index.html", `All Rights Reserved. © ${currentYear}`],
 			["https://example.com/services.html", "A level Courses"],
 			["https://example.com/pricing.html", "PAYMENT INFORMATION"],
