@@ -245,7 +245,7 @@ body.host_version .first-section .lead {
 .hover-btn-new,
 .big-tagline a.hover-btn-new {
 	background: var(--cemc-black) !important;
-	border: 2px solid var(--cemc-white) !important;
+	border: 1px solid rgba(255, 255, 255, 0.8) !important;
 	border-radius: 4px;
 	overflow: hidden;
 	margin: 0;
