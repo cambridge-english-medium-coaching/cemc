@@ -2,27 +2,45 @@ import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vite-plus/test";
 
 describe("CEMC cloned site & D1 content editor", () => {
-	it("serves all 6 cloned HTML pages seeded from D1 with automatic current year", async () => {
+	it("serves all 6 cloned pages on clean permalinks with automatic current year and 301 legacy redirects", async () => {
 		const currentYear = new Intl.DateTimeFormat("en-US", {
 			timeZone: "Asia/Dhaka",
 			year: "numeric",
 		}).format(new Date());
 		const checks: Array<[string, string]> = [
-			["https://example.com/", "images/logo.svg"],
-			["https://example.com/", "images/hero-classroom.jpg"],
-			["https://example.com/index.html", `All Rights Reserved. © ${currentYear}`],
-			["https://example.com/services.html", "A level Courses"],
-			["https://example.com/pricing.html", "PAYMENT INFORMATION"],
-			["https://example.com/books.html", "IGCSE CAMBRIDGE BOOKS"],
-			["https://example.com/contact.html", "limestoneacademy@gmail.com"],
-			["https://example.com/tutorial.html", "LOWER BOUND &amp; UPPER BOUND"],
+			["https://example.com/", "/images/logo.svg"],
+			["https://example.com/", "/images/hero-classroom.jpg"],
+			["https://example.com/", `All Rights Reserved. © ${currentYear}`],
+			["https://example.com/services", "A level Courses"],
+			["https://example.com/pricing", "PAYMENT INFORMATION"],
+			["https://example.com/books", "IGCSE CAMBRIDGE BOOKS"],
+			["https://example.com/contact", "limestoneacademy@gmail.com"],
+			["https://example.com/tutorial", "LOWER BOUND &amp; UPPER BOUND"],
 		];
 		for (const [url, expectedText] of checks) {
 			const res = await exports.default.fetch(url);
 			expect(res.status, `GET ${url}`).toBe(200);
 			const html = await res.text();
 			expect(html).toContain(expectedText);
+			expect(html).toContain('href="/contact"');
+			expect(html).not.toContain('href="contact.html"');
 			expect(html).not.toContain("© 2018");
+		}
+
+		const redirects: Array<[string, string]> = [
+			["https://example.com/index.html", "https://example.com/"],
+			["https://example.com/index", "https://example.com/"],
+			["https://example.com/services.html", "https://example.com/services"],
+			["https://example.com/pricing.html", "https://example.com/pricing"],
+			["https://example.com/books.html", "https://example.com/books"],
+			["https://example.com/contact.html", "https://example.com/contact"],
+			["https://example.com/contact/", "https://example.com/contact"],
+			["https://example.com/tutorial.html", "https://example.com/tutorial"],
+		];
+		for (const [oldUrl, expectedTarget] of redirects) {
+			const res = await exports.default.fetch(oldUrl, { redirect: "manual" });
+			expect(res.status, `Redirect ${oldUrl}`).toBe(301);
+			expect(res.headers.get("Location")).toBe(expectedTarget);
 		}
 	});
 
@@ -113,7 +131,7 @@ describe("CEMC cloned site & D1 content editor", () => {
 		});
 		expect(tutRes.status).toBe(200);
 
-		const tutHtml = await (await exports.default.fetch("https://example.com/tutorial.html")).text();
+		const tutHtml = await (await exports.default.fetch("https://example.com/tutorial")).text();
 		expect(tutHtml).toContain("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
 
 		// Reset restores original defaults cleanly

@@ -9,16 +9,16 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
 <title>CEMC Admin — Content Editor</title>
 <style>
   :root {
-    --bg: #f4f7fb;
+    --bg: #f5f5f5;
     --surface: #ffffff;
-    --border: #d5dfec;
-    --text: #0f172a;
-    --muted: #475569;
-    --primary: #1d4ed8;
-    --primary-dark: #0a2463;
-    --navy: #0a2463;
-    --danger: #d93025;
-    --success: #15803d;
+    --border: #d4d4d4;
+    --text: #0a0a0a;
+    --muted: #525252;
+    --primary: #000000;
+    --primary-dark: #262626;
+    --navy: #000000;
+    --danger: #b91c1c;
+    --success: #171717;
   }
   * { box-sizing: border-box; }
   body {
@@ -59,7 +59,7 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
   }
   textarea { min-height: 74px; resize: vertical; }
   input:focus, textarea:focus, select:focus {
-    outline: 2px solid rgba(29, 78, 216, 0.28);
+    outline: 2px solid rgba(0, 0, 0, 0.25);
     border-color: var(--primary);
   }
   .btn {
@@ -137,8 +137,8 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
     cursor: pointer;
     margin-bottom: 4px;
   }
-  .tab-btn.active { background: #eff6ff; color: #0a2463; }
-  .tab-btn:hover:not(.active) { background: #f8fafc; color: var(--text); }
+  .tab-btn.active { background: #000000; color: #ffffff; }
+  .tab-btn:hover:not(.active) { background: #f5f5f5; color: var(--text); }
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -263,11 +263,11 @@ function renderDashboardShell(): string {
   </div>
   <div class="topbar-actions">
     <a class="link-pill" href="/" target="_blank">Home</a>
-    <a class="link-pill" href="/services.html" target="_blank">Services</a>
-    <a class="link-pill" href="/pricing.html" target="_blank">Pricing</a>
-    <a class="link-pill" href="/books.html" target="_blank">Books</a>
-    <a class="link-pill" href="/contact.html" target="_blank">Contact</a>
-    <a class="link-pill" href="/tutorial.html" target="_blank">Tutorial</a>
+    <a class="link-pill" href="/services" target="_blank">Services</a>
+    <a class="link-pill" href="/pricing" target="_blank">Pricing</a>
+    <a class="link-pill" href="/books" target="_blank">Books</a>
+    <a class="link-pill" href="/contact" target="_blank">Contact</a>
+    <a class="link-pill" href="/tutorial" target="_blank">Tutorial</a>
     <button class="btn btn-outline" id="btn-change-pw" type="button">Password</button>
     <button class="btn btn-outline" id="btn-reset" type="button">Reset Defaults</button>
     <button class="btn btn-danger" id="btn-logout" type="button">Logout</button>
@@ -366,11 +366,17 @@ async function reloadState() {
 }
 
 function renderSettingsTab(panel) {
+  const dirty = {};
   const draft = { ...state.settings };
   const saveAll = async () => {
+    const keys = Object.keys(dirty);
+    if (!keys.length) {
+      showToast("No modified settings to save.");
+      return;
+    }
     try {
-      await api("/api/admin/settings", "PUT", { settings: draft });
-      showToast("All site texts saved to D1!");
+      await api("/api/admin/settings", "PUT", { settings: dirty });
+      showToast("Modified settings saved to D1!");
       await reloadState();
     } catch (e) { showToast(e.message, false); }
   };
@@ -395,7 +401,10 @@ function renderSettingsTab(panel) {
     const grid = el("div", { className: "grid-2" });
     for (const row of rows) {
       const isLong = row.value.length > 80 || row.key.includes("text") || row.key.includes("description");
-      grid.appendChild(fieldInput(row.label, draft[row.key], val => { draft[row.key] = val; }, isLong ? "textarea" : "text"));
+      grid.appendChild(fieldInput(row.label, draft[row.key], val => {
+        draft[row.key] = val;
+        dirty[row.key] = val;
+      }, isLong ? "textarea" : "text"));
     }
     panel.appendChild(grid);
   }
@@ -480,7 +489,7 @@ const CRUD_CONFIGS = {
     singular: "Course",
     stateKey: "services",
     table: "services",
-    blank: { title: "New Course", image_url: "images/blog_1.jpg", line1: "SUBJECTS", line2: "", rating: "4.5", meta_schedule: "WEEKLY 3 DAYS CLASS", meta_duration: "CLASS DURATION- 1 HOUR", meta_fee: "MONTHLY FEES-3000TK", sort_order: 10 },
+    blank: { title: "New Course", image_url: "/images/blog_1.jpg", line1: "SUBJECTS", line2: "", rating: "4.5", meta_schedule: "WEEKLY 3 DAYS CLASS", meta_duration: "CLASS DURATION- 1 HOUR", meta_fee: "MONTHLY FEES-3000TK", sort_order: 10 },
     fields: [
       { key: "title", label: "Course Title" },
       { key: "image_url", label: "Image Path / URL" },
@@ -505,7 +514,7 @@ const CRUD_CONFIGS = {
       { key: "period", label: "Billing Period" },
       { key: "target_group", label: "Class / Level" },
       { key: "subjects_note", label: "Subjects Note" },
-      { key: "color_theme", label: "Card Theme", type: "select", options: [["","Default (Blue/Gold)"],["pink","Pink"],["orange","Orange"]] },
+      { key: "color_theme", label: "Card Theme", type: "select", options: [["","Black"],["pink","Charcoal"],["orange","Dark Gray"]] },
       { key: "sort_order", label: "Sort Order", type: "number" },
     ]
   },
@@ -514,7 +523,7 @@ const CRUD_CONFIGS = {
     singular: "Book",
     stateKey: "books",
     table: "books",
-    blank: { category: "igcse", title: "NEW BOOK", subtitle: "CAMBRIDGE IGCSE", cover_url: "images/limestone-O-A-level-coaching-01912131773-o-level-math-book.png", download_url: "#", cta_text: "click to download", sort_order: 20 },
+    blank: { category: "igcse", title: "NEW BOOK", subtitle: "CAMBRIDGE IGCSE", cover_url: "/images/limestone-O-A-level-coaching-01912131773-o-level-math-book.png", download_url: "#", cta_text: "click to download", sort_order: 20 },
     fields: [
       { key: "category", label: "Section", type: "select", options: [["igcse","IGCSE Cambridge"],["alevel","A Level Cambridge"],["edexcel","Edexcel"]] },
       { key: "title", label: "Book Title" },
@@ -556,7 +565,7 @@ const CRUD_CONFIGS = {
     singular: "Testimonial",
     stateKey: "testimonials",
     table: "testimonials",
-    blank: { page_scope: "pricing", name: "Student Name", headline: "Wonderful Support!", quote: "Review text...", avatar_url: "images/testi_01.png", sort_order: 10 },
+    blank: { page_scope: "pricing", name: "Student Name", headline: "Wonderful Support!", quote: "Review text...", avatar_url: "/images/testi_01.png", sort_order: 10 },
     fields: [
       { key: "page_scope", label: "Page", type: "select", options: [["pricing","Pricing Page"],["books","Books Page"]] },
       { key: "name", label: "Student Name" },

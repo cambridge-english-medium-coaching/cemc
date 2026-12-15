@@ -94,10 +94,10 @@ export const DEFAULT_SETTINGS: ReadonlyArray<[string, string, string, string, nu
 	["secondary_page_title", "LIMESTONE", "Contact / Tutorial Page Browser Title", "general", 3],
 	["meta_description", "", "SEO Meta Description", "general", 4],
 	["meta_keywords", "", "SEO Meta Keywords", "general", 5],
-	["logo_url", "images/logo.svg", "Navbar Logo URL", "general", 6],
-	["favicon_url", "images/favicon.svg", "Favicon URL", "general", 7],
+	["logo_url", "/images/logo.svg", "Navbar Logo URL", "general", 6],
+	["favicon_url", "/images/favicon.svg", "Favicon URL", "general", 7],
 
-	["hero_bg_image", "images/hero-classroom.jpg", "Hero Background Image", "hero", 10],
+	["hero_bg_image", "/images/hero-classroom.jpg", "Hero Background Image", "hero", 10],
 	["hero_heading_strong", "Limestone", "Hero Bold Prefix", "hero", 11],
 	["hero_heading_rest", "English Medium Coaching", "Hero Main Heading", "hero", 12],
 	[
@@ -108,7 +108,7 @@ export const DEFAULT_SETTINGS: ReadonlyArray<[string, string, string, string, nu
 		13,
 	],
 	["hero_btn1_text", "Contact Us", "Hero Button 1 Label", "hero", 14],
-	["hero_btn1_url", "contact.html", "Hero Button 1 Link", "hero", 15],
+	["hero_btn1_url", "/contact", "Hero Button 1 Link", "hero", 15],
 	["hero_btn2_text", "Read More", "Hero Button 2 Label", "hero", 16],
 	["hero_btn2_url", "#", "Hero Button 2 Link", "hero", 17],
 
@@ -230,12 +230,12 @@ export const DEFAULT_SETTINGS: ReadonlyArray<[string, string, string, string, nu
 ];
 
 export const DEFAULT_NAV_LINKS: ReadonlyArray<[number, string, string, string, number, number]> = [
-	[1, "Home", "index.html", "index", 1, 1],
-	[2, "SERVICES", "services.html", "services", 2, 1],
-	[3, "Pricing", "pricing.html", "pricing", 3, 1],
-	[4, "BOOKS", "books.html", "books", 4, 1],
-	[5, "Contact", "contact.html", "contact", 5, 1],
-	[6, "Tutorial", "tutorial.html", "tutorial", 6, 1],
+	[1, "Home", "/", "index", 1, 1],
+	[2, "SERVICES", "/services", "services", 2, 1],
+	[3, "Pricing", "/pricing", "pricing", 3, 1],
+	[4, "BOOKS", "/books", "books", 4, 1],
+	[5, "Contact", "/contact", "contact", 5, 1],
+	[6, "Tutorial", "/tutorial", "tutorial", 6, 1],
 	[7, "admission", "https://forms.gle/PiA5Tod65Re4V3bv6", "", 7, 1],
 	[8, "BECOME A TUTOR", "https://forms.gle/8xPRpFU5N3kovArV6", "", 8, 1],
 ];

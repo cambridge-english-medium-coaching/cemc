@@ -26,18 +26,27 @@ import { type PageSlug, renderPage } from "./templates.ts";
 
 const PAGE_ROUTES: Record<string, PageSlug> = {
 	"/": "index",
-	"/index": "index",
-	"/index.html": "index",
 	"/services": "services",
-	"/services.html": "services",
 	"/pricing": "pricing",
-	"/pricing.html": "pricing",
 	"/books": "books",
-	"/books.html": "books",
 	"/contact": "contact",
-	"/contact.html": "contact",
 	"/tutorial": "tutorial",
-	"/tutorial.html": "tutorial",
+};
+
+const LEGACY_REDIRECTS: Record<string, string> = {
+	"/index": "/",
+	"/index/": "/",
+	"/index.html": "/",
+	"/services/": "/services",
+	"/services.html": "/services",
+	"/pricing/": "/pricing",
+	"/pricing.html": "/pricing",
+	"/books/": "/books",
+	"/books.html": "/books",
+	"/contact/": "/contact",
+	"/contact.html": "/contact",
+	"/tutorial/": "/tutorial",
+	"/tutorial.html": "/tutorial",
 };
 
 const VALID_TABLES = new Set<DeletableTable>([
@@ -203,7 +212,7 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 					await saveService(env.DB, {
 						id: typeof payload.id === "number" ? payload.id : undefined,
 						title: asStr(payload.title),
-						image_url: asStr(payload.image_url, "images/blog_1.jpg"),
+						image_url: asStr(payload.image_url, "/images/blog_1.jpg"),
 						line1: asStr(payload.line1),
 						line2: asStr(payload.line2),
 						rating: asStr(payload.rating, "4.5"),
@@ -237,7 +246,7 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 						category: asStr(payload.category, "igcse"),
 						title: asStr(payload.title),
 						subtitle: asStr(payload.subtitle),
-						cover_url: asStr(payload.cover_url, "images/logo.png"),
+						cover_url: asStr(payload.cover_url, "/images/logo.svg"),
 						download_url: asStr(payload.download_url, "#"),
 						cta_text: asStr(payload.cta_text, "click to download"),
 						sort_order: asNum(payload.sort_order, 0),
@@ -312,6 +321,13 @@ export default {
 				const configured = await isAdminConfigured(env.DB);
 				const authenticated = configured ? await isAuthenticated(request, env.DB) : false;
 				return htmlResponse(renderAdminPage({ authenticated, configured }));
+			}
+
+			const redirectTarget = LEGACY_REDIRECTS[url.pathname];
+			if (redirectTarget && (request.method === "GET" || request.method === "HEAD")) {
+				const targetUrl = new URL(redirectTarget, url.origin);
+				targetUrl.search = url.search;
+				return Response.redirect(targetUrl.toString(), 301);
 			}
 
 			const pageSlug = PAGE_ROUTES[url.pathname];

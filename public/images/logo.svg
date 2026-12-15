@@ -1,35 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" width="220" height="56" role="img" aria-label="CEMC Logo">
-  <!-- Notepad + Pen Icon (Deep Blue & White) -->
-  <g transform="translate(2, 4)">
-    <!-- White badge backing -->
-    <rect x="0" y="2" width="44" height="44" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 52" width="212" height="52" role="img" aria-label="CEMC Coaching Logo">
+  <!-- Notepad + Pen Icon (Black & White) -->
+  <g transform="translate(2, 2)">
+    <!-- White badge backing on black header -->
+    <rect x="0" y="2" width="44" height="44" rx="10" fill="#ffffff" stroke="#e5e5e5" stroke-width="1"/>
     <!-- Notepad sheet -->
-    <rect x="8" y="8" width="26" height="32" rx="3.5" fill="#f8fafc" stroke="#0a2463" stroke-width="1.9"/>
-    <!-- Top binding rings -->
-    <rect x="12.5" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#0a2463"/>
-    <rect x="19.2" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#0a2463"/>
-    <rect x="26" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#0a2463"/>
-    <!-- Notepad lines -->
-    <line x1="13" y1="17" x2="29" y2="17" stroke="#0a2463" stroke-width="2" stroke-linecap="round"/>
-    <line x1="13" y1="23" x2="27" y2="23" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
-    <line x1="13" y1="29" x2="23" y2="29" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
-    <line x1="13" y1="35" x2="20" y2="35" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+    <rect x="8" y="8" width="25" height="31" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <!-- Top spiral binding rings -->
+    <rect x="12" y="5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
+    <rect x="18.8" y="5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
+    <rect x="25.6" y="5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
+    <!-- Ruled lines -->
+    <line x1="12.5" y1="16.5" x2="28.5" y2="16.5" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12.5" y1="22.5" x2="26.5" y2="22.5" stroke="#404040" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12.5" y1="28.5" x2="22.5" y2="28.5" stroke="#737373" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12.5" y1="34" x2="19.5" y2="34" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/>
     <!-- Diagonal Pen -->
-    <g transform="translate(33, 21) rotate(38)">
-      <!-- Pen outline -->
-      <rect x="-3.4" y="-12" width="6.8" height="22" rx="1.6" fill="#061539"/>
-      <!-- Pen body -->
-      <rect x="-2.3" y="-10.8" width="4.6" height="16.5" rx="1" fill="#1d4ed8"/>
-      <!-- Pen cap/band -->
-      <rect x="-2.3" y="-10.8" width="4.6" height="4.2" rx="1" fill="#0a2463"/>
-      <!-- Pen cone & nib -->
-      <polygon points="-2.3,5.7 2.3,5.7 0,11.6" fill="#ffffff" stroke="#061539" stroke-width="1"/>
-      <circle cx="0" cy="11.2" r="0.9" fill="#061539"/>
+    <g transform="translate(32.5, 21) rotate(38)">
+      <rect x="-3.4" y="-12" width="6.8" height="22" rx="1.6" fill="#000000"/>
+      <rect x="-2.1" y="-10.5" width="4.2" height="16" rx="0.9" fill="#262626"/>
+      <rect x="-2.1" y="-7.2" width="4.2" height="2" rx="0.5" fill="#ffffff"/>
+      <polygon points="-2.2,5.6 2.2,5.6 0,11.6" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+      <circle cx="0" cy="11.2" r="0.95" fill="#000000"/>
     </g>
   </g>
 
   <!-- Wordmark -->
-  <text x="58" y="34" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="2.2" fill="#ffffff">CEMC</text>
-  <rect x="59" y="39" width="28" height="2.4" rx="1.2" fill="#93c5fd"/>
-  <text x="91" y="44.5" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="8.6" font-weight="600" letter-spacing="1.4" fill="#dbeafe">COACHING</text>
+  <text x="56" y="31" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="29" font-weight="800" letter-spacing="2" fill="#ffffff">CEMC</text>
+  <rect x="57" y="36" width="26" height="2" rx="1" fill="#ffffff"/>
+  <text x="88" y="40.5" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.6" fill="#e5e5e5">COACHING</text>
 </svg>

@@ -10,7 +10,19 @@ export default defineConfig({
 		assets: {
 			htmlHandling: "none",
 			notFoundHandling: "none",
-			runWorkerFirst: ["/", "/*.html", "/admin", "/admin/*", "/api/*"],
+			runWorkerFirst: [
+				"/",
+				"/index",
+				"/services",
+				"/pricing",
+				"/books",
+				"/contact",
+				"/tutorial",
+				"/*.html",
+				"/admin",
+				"/admin/*",
+				"/api/*",
+			],
 		},
 		observability: {
 			enabled: true,

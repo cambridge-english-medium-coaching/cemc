@@ -12,12 +12,59 @@ export function escapeHtml(value: string): string {
 		.replaceAll("'", "&#39;");
 }
 
+const CLEAN_INTERNAL_LINKS: Record<string, string> = {
+	"index.html": "/",
+	"/index.html": "/",
+	"/index": "/",
+	index: "/",
+	"services.html": "/services",
+	"/services.html": "/services",
+	services: "/services",
+	"pricing.html": "/pricing",
+	"/pricing.html": "/pricing",
+	pricing: "/pricing",
+	"books.html": "/books",
+	"/books.html": "/books",
+	books: "/books",
+	"contact.html": "/contact",
+	"/contact.html": "/contact",
+	contact: "/contact",
+	"tutorial.html": "/tutorial",
+	"/tutorial.html": "/tutorial",
+	tutorial: "/tutorial",
+};
+
+const LEGACY_ASSET_ALIASES: Record<string, string> = {
+	"/images/logo.png": "/images/logo.svg",
+	"/images/favicon.ico": "/images/favicon.svg",
+	"/images/slider-11.jpg": "/images/hero-classroom.jpg",
+};
+
+function resolveAssetUrl(raw: string, fallback: string): string {
+	const clean = sanitizeUrl(raw, fallback);
+	if (clean === "#" || /^(https?:\/\/|mailto:|tel:|data:)/i.test(clean)) {
+		return clean;
+	}
+	const rooted = clean.startsWith("/") ? clean : `/${clean}`;
+	return LEGACY_ASSET_ALIASES[rooted] ?? rooted;
+}
+
+function resolveNavHref(raw: string, fallback = "#"): string {
+	const clean = sanitizeUrl(raw, fallback);
+	const mapped = CLEAN_INTERNAL_LINKS[clean];
+	if (mapped) return mapped;
+	return resolveAssetUrl(clean, fallback);
+}
+
 function s(content: SiteContent, key: string, fallback = ""): string {
 	return content.settings[key] ?? fallback;
 }
 
 function renderHead(content: SiteContent, title: string): string {
-	const favUrl = sanitizeUrl(s(content, "favicon_url", "images/favicon.svg"), "images/favicon.svg");
+	const favUrl = resolveAssetUrl(
+		s(content, "favicon_url", "/images/favicon.svg"),
+		"/images/favicon.svg",
+	);
 	const favType = favUrl.toLowerCase().endsWith(".svg") ? "image/svg+xml" : "image/x-icon";
 	return `<!DOCTYPE html>
 <html lang="en">
@@ -37,21 +84,21 @@ function renderHead(content: SiteContent, title: string): string {
 
     <!-- Site Icons -->
     <link rel="shortcut icon" href="${escapeHtml(favUrl)}" type="${favType}" />
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
     <!-- Site CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/style.css">
     <!-- ALL VERSION CSS -->
-    <link rel="stylesheet" href="css/versions.css">
+    <link rel="stylesheet" href="/css/versions.css">
     <!-- Responsive CSS -->
-    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="/css/responsive.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/custom.css">
+    <link rel="stylesheet" href="/css/custom.css">
 
     <!-- Modernizer for Portfolio -->
-    <script src="js/modernizer.js"></script>
+    <script src="/js/modernizer.js"></script>
 </head>`;
 }
 
@@ -140,12 +187,12 @@ function renderPreloader(): string {
 }
 
 function renderHeader(content: SiteContent, activePage: PageSlug): string {
-	const logoUrl = sanitizeUrl(s(content, "logo_url", "images/logo.svg"), "images/logo.svg");
+	const logoUrl = resolveAssetUrl(s(content, "logo_url", "/images/logo.svg"), "/images/logo.svg");
 	const linksHtml = content.navLinks
 		.filter((item) => item.is_active !== 0)
 		.map((item) => {
 			const isActive = item.match_page === activePage ? " active" : "";
-			const href = sanitizeUrl(item.href, "#");
+			const href = resolveNavHref(item.href, "#");
 			return `<li class="nav-item${isActive}"><a class="nav-link" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`;
 		})
 		.join("\n                      ");
@@ -154,8 +201,8 @@ function renderHeader(content: SiteContent, activePage: PageSlug): string {
 	<header class="top-navbar">
 		<nav class="navbar navbar-expand-lg navbar-light bg-light">
 			<div class="container-fluid">
-				<a class="navbar-brand" href="index.html">
-					<img src="${escapeHtml(logoUrl)}" alt="CEMC" style="max-height:54px;width:auto;" />
+				<a class="navbar-brand" href="/">
+					<img src="${escapeHtml(logoUrl)}" alt="CEMC" class="cemc-logo" />
 				</a>
 				<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbars-host" aria-controls="navbars-rs-food" aria-expanded="false" aria-label="Toggle navigation">
 					<span class="icon-bar"></span>
@@ -179,13 +226,13 @@ function renderTestimonials(
 	subheadingKey: string,
 ): string {
 	const items: TestimonialItem[] = content.testimonials.filter((t) => t.page_scope === scope);
-	const bgImage = sanitizeUrl(
-		s(content, "testimonials_bg_image", "images/parallax_04.jpg"),
-		"images/parallax_04.jpg",
+	const bgImage = resolveAssetUrl(
+		s(content, "testimonials_bg_image", "/images/parallax_04.jpg"),
+		"/images/parallax_04.jpg",
 	);
 	const cards = items
 		.map((t) => {
-			const avatar = sanitizeUrl(t.avatar_url, "images/testi_01.png");
+			const avatar = resolveAssetUrl(t.avatar_url, "/images/testi_01.png");
 			return `<div class="testimonial clearfix">
 							<div class="testi-meta">
                                 <img src="${escapeHtml(avatar)}" alt="" class="img-fluid">
@@ -221,7 +268,7 @@ function renderLogosSection(): string {
 	const logos = [1, 2, 3, 4, 5, 6]
 		.map(
 			(i) => `<div class="col-md-2 col-sm-2 col-xs-6 wow fadeInUp">
-                    <a href="#"><img src="images/logo_0${i}.png" alt="" class="img-repsonsive"></a>
+                    <a href="#"><img src="/images/logo_0${i}.png" alt="" class="img-repsonsive"></a>
                 </div>`,
 		)
 		.join("\n                ");
@@ -264,11 +311,11 @@ function renderFullFooter(content: SiteContent): string {
                             <h3>${escapeHtml(s(content, "footer_links_title", "Information Link"))}</h3>
                         </div>
                         <ul class="footer-links">
-                            <li><a href="index.html">Home</a></li>
-                            <li><a href="services.html">Services</a></li>
-                            <li><a href="pricing.html">Pricing</a></li>
-							<li><a href="books.html">Books</a></li>
-							<li><a href="contact.html">Contact</a></li>
+                            <li><a href="/">Home</a></li>
+                            <li><a href="/services">Services</a></li>
+                            <li><a href="/pricing">Pricing</a></li>
+							<li><a href="/books">Books</a></li>
+							<li><a href="/contact">Contact</a></li>
                         </ul><!-- end links -->
                     </div><!-- end clearfix -->
                 </div><!-- end col -->
@@ -334,12 +381,12 @@ function renderCopyrights(content: SiteContent): string {
 }
 
 export function renderIndexPage(content: SiteContent): string {
-	const heroBg = sanitizeUrl(
-		s(content, "hero_bg_image", "images/hero-classroom.jpg"),
-		"images/hero-classroom.jpg",
+	const heroBg = resolveAssetUrl(
+		s(content, "hero_bg_image", "/images/hero-classroom.jpg"),
+		"/images/hero-classroom.jpg",
 	);
-	const btn1Url = sanitizeUrl(s(content, "hero_btn1_url", "contact.html"), "contact.html");
-	const btn2Url = sanitizeUrl(s(content, "hero_btn2_url", "#"), "#");
+	const btn1Url = resolveNavHref(s(content, "hero_btn1_url", "/contact"), "/contact");
+	const btn2Url = resolveNavHref(s(content, "hero_btn2_url", "#"), "#");
 
 	return `${renderHead(content, s(content, "site_title", "Limestone English Medium Coaching"))}
 <body class="host_version">
@@ -379,10 +426,10 @@ export function renderIndexPage(content: SiteContent): string {
     ${renderCopyrights(content)}
 
     <!-- ALL JS FILES -->
-    <script src="js/all.js"></script>
+    <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="js/custom.js"></script>
-	<script src="js/timeline.min.js"></script>
+    <script src="/js/custom.js"></script>
+	<script src="/js/timeline.min.js"></script>
 	<script>
 		timeline(document.querySelectorAll('.timeline'), {
 			forceVerticalMode: 700,
@@ -401,7 +448,7 @@ export function renderServicesPage(content: SiteContent): string {
 		const pair = content.services.slice(i, i + 2);
 		const cols = pair
 			.map((svc, idx) => {
-				const imgUrl = sanitizeUrl(svc.image_url, "images/blog_1.jpg");
+				const imgUrl = resolveAssetUrl(svc.image_url, "/images/blog_1.jpg");
 				const descClass = idx === 1 && i === 0 ? "blog-desc" : "course-desc";
 				return `<div class="col-lg-6 col-md-6 col-12">
                     <div class="course-item">
@@ -467,9 +514,9 @@ export function renderServicesPage(content: SiteContent): string {
     ${renderCopyrights(content)}
 
     <!-- ALL JS FILES -->
-    <script src="js/all.js"></script>
+    <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="js/custom.js"></script>
+    <script src="/js/custom.js"></script>
 </body>
 </html>`;
 }
@@ -522,9 +569,9 @@ export function renderPricingPage(content: SiteContent): string {
     ${renderCopyrights(content)}
 
     <!-- ALL JS FILES -->
-    <script src="js/all.js"></script>
+    <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="js/custom.js"></script>
+    <script src="/js/custom.js"></script>
 </body>
 </html>`;
 }
@@ -532,8 +579,8 @@ export function renderPricingPage(content: SiteContent): string {
 function renderBookCards(items: SiteContent["books"]): string {
 	return items
 		.map((book) => {
-			const cover = sanitizeUrl(book.cover_url, "images/logo.png");
-			const href = sanitizeUrl(book.download_url, "#");
+			const cover = resolveAssetUrl(book.cover_url, "/images/logo.svg");
+			const href = resolveAssetUrl(book.download_url, "#");
 			return `<div class="col-lg-3 col-md-6 col-12">
                  <a href="${escapeHtml(href)}">
                   <div class="our-team">
@@ -607,9 +654,9 @@ export function renderBooksPage(content: SiteContent): string {
     ${renderCopyrights(content)}
 
     <!-- ALL JS FILES -->
-    <script src="js/all.js"></script>
+    <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="js/custom.js"></script>
+    <script src="/js/custom.js"></script>
 </body>
 </html>`;
 }
@@ -649,9 +696,9 @@ export function renderContactPage(content: SiteContent): string {
     ${renderCopyrights(content)}
 
     <!-- ALL JS FILES -->
-    <script src="js/all.js"></script>
+    <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="js/custom.js"></script>
+    <script src="/js/custom.js"></script>
 </body>
 </html>`;
 }
@@ -693,9 +740,9 @@ export function renderTutorialPage(content: SiteContent): string {
     ${renderCopyrights(content)}
 
     <!-- ALL JS FILES -->
-    <script src="js/all.js"></script>
+    <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="js/custom.js"></script>
+    <script src="/js/custom.js"></script>
 </body>
 </html>`;
 }
