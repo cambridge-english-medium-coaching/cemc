@@ -595,3 +595,131 @@ body.host_version .grd1:focus {
 	background: var(--cemc-dark);
 	color: var(--cemc-white) !important;
 }
+
+/* Google Form In-Window Popup Modal */
+.cemc-form-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.8);
+	backdrop-filter: blur(2px);
+}
+
+.cemc-form-modal.is-open {
+	display: flex;
+}
+
+.cemc-form-dialog {
+	position: relative;
+	width: 100%;
+	max-width: 720px;
+	height: 88vh;
+	max-height: 820px;
+	background: var(--cemc-white);
+	border: 1px solid var(--cemc-black);
+	border-radius: 6px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.cemc-form-header {
+	background: var(--cemc-black);
+	color: var(--cemc-white);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 0 0 18px;
+	min-height: 46px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+	flex-shrink: 0;
+}
+
+.cemc-form-header .cemc-form-title {
+	margin: 0;
+	padding: 0;
+	color: var(--cemc-white) !important;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	line-height: 1.2;
+}
+
+.cemc-form-close {
+	appearance: none;
+	-webkit-appearance: none;
+	background: transparent;
+	color: var(--cemc-white);
+	border: 0;
+	border-left: 1px solid rgba(255, 255, 255, 0.16);
+	width: 46px;
+	height: 46px;
+	font-size: 26px;
+	font-weight: 400;
+	line-height: 1;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	flex-shrink: 0;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cemc-form-close:hover,
+.cemc-form-close:focus {
+	background: var(--cemc-white);
+	color: var(--cemc-black);
+	outline: none;
+}
+
+.cemc-form-body {
+	position: relative;
+	flex: 1 1 auto;
+	background: var(--cemc-white);
+	min-height: 0;
+}
+
+.cemc-form-loading {
+	display: none;
+	position: absolute;
+	inset: 0;
+	align-items: center;
+	justify-content: center;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--cemc-black);
+	background: var(--cemc-white);
+	pointer-events: none;
+}
+
+.cemc-form-body.is-loading .cemc-form-loading {
+	display: flex;
+}
+
+.cemc-form-iframe {
+	width: 100%;
+	height: 100%;
+	border: 0;
+	display: block;
+	background: var(--cemc-white);
+}
+
+@media (max-width: 575.98px) {
+	.cemc-form-modal {
+		padding: 8px;
+	}
+
+	.cemc-form-dialog {
+		height: 92vh;
+		height: 92dvh;
+		max-height: none;
+		border-radius: 4px;
+	}
+}

@@ -41,6 +41,41 @@ describe("CEMC cloned site & D1 content editor", () => {
 		expect(idxContact).toBeGreaterThan(idxTutor);
 		expect(idxReadMore).toBeGreaterThan(idxContact);
 
+		// ADMISSION & BECOME A TUTOR open as in-window popup modal on all pages without target="_blank"
+		expect(homeHtml).toContain('id="cemc-form-modal"');
+		expect(homeHtml).toContain('class="cemc-form-close"');
+		expect(homeHtml).toContain('data-form-popup="true"');
+		expect(homeHtml).toContain(
+			"https://docs.google.com/forms/d/e/1FAIpQLSebxI2cfWxjb3s-c5W6oIO7KTEM2grZoOAPlFhBd9A1ITStSQ/viewform?embedded=true",
+		);
+		expect(homeHtml).toContain(
+			"https://docs.google.com/forms/d/e/1FAIpQLScSZH0bI7oh1UPezyZ0GelJf9WtHOFFk8wKjmQIlFycE88Pxw/viewform?embedded=true",
+		);
+		expect(homeHtml).not.toContain(
+			'href="https://forms.gle/PiA5Tod65Re4V3bv6" class="hover-btn-new" target="_blank"',
+		);
+		expect(homeHtml).not.toContain(
+			'href="https://forms.gle/8xPRpFU5N3kovArV6" class="hover-btn-new" target="_blank"',
+		);
+
+		// /api/resolve-form normalizes Google Forms and rejects non-Google hosts
+		const validResolve = await exports.default.fetch(
+			"https://example.com/api/resolve-form?url=" +
+				encodeURIComponent(
+					"https://docs.google.com/forms/d/e/1FAIpQLSebxI2cfWxjb3s-c5W6oIO7KTEM2grZoOAPlFhBd9A1ITStSQ/viewform",
+				),
+		);
+		expect(validResolve.status).toBe(200);
+		expect(((await validResolve.json()) as { embedUrl: string }).embedUrl).toContain(
+			"embedded=true",
+		);
+
+		const badResolve = await exports.default.fetch(
+			"https://example.com/api/resolve-form?url=" +
+				encodeURIComponent("https://evil.example.com/form"),
+		);
+		expect(badResolve.status).toBe(400);
+
 		const redirects: Array<[string, string]> = [
 			["https://example.com/index.html", "https://example.com/"],
 			["https://example.com/index", "https://example.com/"],

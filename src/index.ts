@@ -109,7 +109,7 @@ function getEdgeCache(): Cache | null {
 	}
 }
 
-const EDGE_CACHE_VERSION = "v6";
+const EDGE_CACHE_VERSION = "v7";
 const MEMORY_CACHE_TTL_MS = 15_000;
 let memoryContentCache: {
 	content: SiteContent;
@@ -425,10 +425,57 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 	return Response.json({ error: "Not Found" }, { status: 404 });
 }
 
+function normalizeGoogleFormUrl(parsed: URL): string | null {
+	if (parsed.protocol !== "https:") return null;
+	if (parsed.hostname === "docs.google.com" && parsed.pathname.startsWith("/forms/")) {
+		parsed.searchParams.set("embedded", "true");
+		return parsed.toString();
+	}
+	return null;
+}
+
+async function resolveGoogleFormEmbed(rawUrl: string): Promise<string | null> {
+	let current: URL;
+	try {
+		current = new URL(rawUrl);
+	} catch {
+		return null;
+	}
+	const direct = normalizeGoogleFormUrl(current);
+	if (direct) return direct;
+	if (current.protocol !== "https:" || current.hostname !== "forms.gle") {
+		return null;
+	}
+
+	for (let hop = 0; hop < 3; hop += 1) {
+		const res = await fetch(current.toString(), { method: "HEAD", redirect: "manual" });
+		const location = res.headers.get("Location");
+		if (!location || res.status < 300 || res.status >= 400) break;
+		const next = new URL(location, current);
+		const normalized = normalizeGoogleFormUrl(next);
+		if (normalized) return normalized;
+		if (next.protocol !== "https:" || next.hostname !== "forms.gle") return null;
+		current = next;
+	}
+	return null;
+}
+
 export default {
 	async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
 		try {
+			if (url.pathname === "/api/resolve-form" && request.method === "GET") {
+				const rawUrl = url.searchParams.get("url") ?? "";
+				const embedUrl = await resolveGoogleFormEmbed(rawUrl);
+				if (!embedUrl) {
+					return Response.json({ error: "Invalid Google Form URL" }, { status: 400 });
+				}
+				return Response.json(
+					{ embedUrl },
+					{ headers: { "Cache-Control": "public, max-age=3600" } },
+				);
+			}
+
 			if (url.pathname === "/api/health") {
 				await ensureInitialized(env.DB);
 				const [probe, d1SyncPending, supabaseHealth] = await Promise.all([

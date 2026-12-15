@@ -56,6 +56,58 @@ function resolveNavHref(raw: string, fallback = "#"): string {
 	return resolveAssetUrl(clean, fallback);
 }
 
+const KNOWN_GOOGLE_FORM_EMBEDS: Record<string, string> = {
+	"https://forms.gle/PiA5Tod65Re4V3bv6":
+		"https://docs.google.com/forms/d/e/1FAIpQLSebxI2cfWxjb3s-c5W6oIO7KTEM2grZoOAPlFhBd9A1ITStSQ/viewform?embedded=true",
+	"https://forms.gle/8xPRpFU5N3kovArV6":
+		"https://docs.google.com/forms/d/e/1FAIpQLScSZH0bI7oh1UPezyZ0GelJf9WtHOFFk8wKjmQIlFycE88Pxw/viewform?embedded=true",
+};
+
+function resolveGoogleFormEmbedUrl(href: string): string | null {
+	try {
+		const parsed = new URL(href);
+		if (parsed.protocol !== "https:") return null;
+		if (parsed.hostname === "forms.gle") {
+			const canonical = `https://forms.gle${parsed.pathname.replace(/\/+$/, "")}`;
+			return KNOWN_GOOGLE_FORM_EMBEDS[canonical] ?? href;
+		}
+		if (parsed.hostname === "docs.google.com" && parsed.pathname.startsWith("/forms/")) {
+			parsed.searchParams.set("embedded", "true");
+			return parsed.toString();
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+
+function buildActionLinkAttrs(href: string, label: string, openExternalFallback = false): string {
+	const embedUrl = resolveGoogleFormEmbedUrl(href);
+	if (embedUrl) {
+		const cleanTitle = label.trim() || "Form";
+		return ` data-form-popup="true" data-form-title="${escapeHtml(cleanTitle)}" data-form-embed="${escapeHtml(embedUrl)}"`;
+	}
+	if (openExternalFallback && /^https?:\/\//i.test(href)) {
+		return ' target="_blank" rel="noopener noreferrer"';
+	}
+	return "";
+}
+
+function renderFormPopupModal(): string {
+	return `<div id="cemc-form-modal" class="cemc-form-modal" role="dialog" aria-modal="true" aria-labelledby="cemc-form-modal-title" aria-hidden="true">
+        <div class="cemc-form-dialog">
+            <div class="cemc-form-header">
+                <h4 id="cemc-form-modal-title" class="cemc-form-title">Form</h4>
+                <button type="button" class="cemc-form-close" aria-label="Close form" title="Close">&times;</button>
+            </div>
+            <div class="cemc-form-body">
+                <div class="cemc-form-loading">Loading form...</div>
+                <iframe id="cemc-form-iframe" class="cemc-form-iframe" src="about:blank" title="CEMC Form" loading="eager"></iframe>
+            </div>
+        </div>
+    </div>`;
+}
+
 function s(content: SiteContent, key: string, fallback = ""): string {
 	return content.settings[key] ?? fallback;
 }
@@ -95,7 +147,7 @@ function renderHead(content: SiteContent, title: string): string {
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="/css/responsive.css">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="/css/custom.css">
+    <link rel="stylesheet" href="/css/custom.css?v=7">
 
     <!-- Modernizer for Portfolio -->
     <script src="/js/modernizer.js"></script>
@@ -181,7 +233,8 @@ function renderHeader(content: SiteContent, activePage: PageSlug): string {
 		.map((item) => {
 			const isActive = item.match_page === activePage ? " active" : "";
 			const href = resolveNavHref(item.href, "#");
-			return `<li class="nav-item${isActive}"><a class="nav-link" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`;
+			const extraAttrs = buildActionLinkAttrs(href, item.label, false);
+			return `<li class="nav-item${isActive}"><a class="nav-link" href="${escapeHtml(href)}"${extraAttrs}>${escapeHtml(item.label)}</a></li>`;
 		})
 		.join("\n                      ");
 
@@ -365,13 +418,14 @@ function renderCopyrights(content: SiteContent): string {
         </div><!-- end container -->
     </div><!-- end copyrights -->
 
+    ${renderFormPopupModal()}
+
     <a href="#" id="scroll-to-top" class="dmtop global-radius"><i class="fa fa-angle-up"></i></a>`;
 }
 
 function renderHeroButton(label: string, href: string): string {
-	const isExternal = /^https?:\/\//i.test(href);
-	const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-	return `<a href="${escapeHtml(href)}" class="hover-btn-new"${targetAttrs}><span>${escapeHtml(label)}</span></a>`;
+	const extraAttrs = buildActionLinkAttrs(href, label, true);
+	return `<a href="${escapeHtml(href)}" class="hover-btn-new"${extraAttrs}><span>${escapeHtml(label)}</span></a>`;
 }
 
 export function renderIndexPage(content: SiteContent): string {
@@ -447,7 +501,7 @@ export function renderIndexPage(content: SiteContent): string {
     <!-- ALL JS FILES -->
     <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="/js/custom.js"></script>
+    <script src="/js/custom.js?v=7"></script>
 	<script src="/js/timeline.min.js"></script>
 	<script>
 		timeline(document.querySelectorAll('.timeline'), {
@@ -534,7 +588,7 @@ export function renderServicesPage(content: SiteContent): string {
     <!-- ALL JS FILES -->
     <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="/js/custom.js"></script>
+    <script src="/js/custom.js?v=7"></script>
 </body>
 </html>`;
 }
@@ -588,7 +642,7 @@ export function renderPricingPage(content: SiteContent): string {
     <!-- ALL JS FILES -->
     <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="/js/custom.js"></script>
+    <script src="/js/custom.js?v=7"></script>
 </body>
 </html>`;
 }
@@ -672,7 +726,7 @@ export function renderBooksPage(content: SiteContent): string {
     <!-- ALL JS FILES -->
     <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="/js/custom.js"></script>
+    <script src="/js/custom.js?v=7"></script>
 </body>
 </html>`;
 }
@@ -713,7 +767,7 @@ export function renderContactPage(content: SiteContent): string {
     <!-- ALL JS FILES -->
     <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="/js/custom.js"></script>
+    <script src="/js/custom.js?v=7"></script>
 </body>
 </html>`;
 }
@@ -756,7 +810,7 @@ export function renderTutorialPage(content: SiteContent): string {
     <!-- ALL JS FILES -->
     <script src="/js/all.js"></script>
     <!-- ALL PLUGINS -->
-    <script src="/js/custom.js"></script>
+    <script src="/js/custom.js?v=7"></script>
 </body>
 </html>`;
 }
