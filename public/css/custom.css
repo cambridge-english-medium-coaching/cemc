@@ -207,12 +207,21 @@ body.host_version .first-section .lead {
 }
 
 /* Black & White Buttons */
+.hero-cta-group {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 14px;
+}
+
 .hover-btn-new,
 .big-tagline a.hover-btn-new {
 	background: var(--cemc-black) !important;
 	border: 2px solid var(--cemc-white) !important;
 	border-radius: 4px;
 	overflow: hidden;
+	margin: 0;
 }
 
 .big-tagline a.hover-btn-new::before,

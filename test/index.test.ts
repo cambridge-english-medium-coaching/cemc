@@ -11,6 +11,8 @@ describe("CEMC cloned site & D1 content editor", () => {
 			["https://example.com/", "/images/logo.svg"],
 			["https://example.com/", "/images/hero-classroom.jpg"],
 			["https://example.com/", `All Rights Reserved. © ${currentYear}`],
+			["https://example.com/", "https://forms.gle/PiA5Tod65Re4V3bv6"],
+			["https://example.com/", "https://forms.gle/8xPRpFU5N3kovArV6"],
 			["https://example.com/services", "A level Courses"],
 			["https://example.com/pricing", "PAYMENT INFORMATION"],
 			["https://example.com/books", "IGCSE CAMBRIDGE BOOKS"],

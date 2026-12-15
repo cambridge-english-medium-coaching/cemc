@@ -111,6 +111,10 @@ export const DEFAULT_SETTINGS: ReadonlyArray<[string, string, string, string, nu
 	["hero_btn1_url", "/contact", "Hero Button 1 Link", "hero", 15],
 	["hero_btn2_text", "Read More", "Hero Button 2 Label", "hero", 16],
 	["hero_btn2_url", "#", "Hero Button 2 Link", "hero", 17],
+	["hero_btn3_text", "ADMISSION", "Hero Button 3 Label", "hero", 18],
+	["hero_btn3_url", "https://forms.gle/PiA5Tod65Re4V3bv6", "Hero Button 3 Link", "hero", 18],
+	["hero_btn4_text", "BECOME A TUTOR", "Hero Button 4 Label", "hero", 19],
+	["hero_btn4_url", "https://forms.gle/8xPRpFU5N3kovArV6", "Hero Button 4 Link", "hero", 19],
 
 	["services_banner_title", "Our Services", "Services Banner Title", "headings", 20],
 	[

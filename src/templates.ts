@@ -368,13 +368,45 @@ function renderCopyrights(content: SiteContent): string {
     <a href="#" id="scroll-to-top" class="dmtop global-radius"><i class="fa fa-angle-up"></i></a>`;
 }
 
+function renderHeroButton(label: string, href: string): string {
+	const isExternal = /^https?:\/\//i.test(href);
+	const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+	return `<a href="${escapeHtml(href)}" class="hover-btn-new"${targetAttrs}><span>${escapeHtml(label)}</span></a>`;
+}
+
 export function renderIndexPage(content: SiteContent): string {
 	const heroBg = resolveAssetUrl(
 		s(content, "hero_bg_image", "/images/hero-classroom.jpg"),
 		"/images/hero-classroom.jpg",
 	);
-	const btn1Url = resolveNavHref(s(content, "hero_btn1_url", "/contact"), "/contact");
-	const btn2Url = resolveNavHref(s(content, "hero_btn2_url", "#"), "#");
+	const heroButtons: Array<[string, string]> = [
+		[
+			s(content, "hero_btn1_text", "Contact Us"),
+			resolveNavHref(s(content, "hero_btn1_url", "/contact"), "/contact"),
+		],
+		[
+			s(content, "hero_btn2_text", "Read More"),
+			resolveNavHref(s(content, "hero_btn2_url", "#"), "#"),
+		],
+		[
+			s(content, "hero_btn3_text", "ADMISSION"),
+			resolveNavHref(
+				s(content, "hero_btn3_url", "https://forms.gle/PiA5Tod65Re4V3bv6"),
+				"https://forms.gle/PiA5Tod65Re4V3bv6",
+			),
+		],
+		[
+			s(content, "hero_btn4_text", "BECOME A TUTOR"),
+			resolveNavHref(
+				s(content, "hero_btn4_url", "https://forms.gle/8xPRpFU5N3kovArV6"),
+				"https://forms.gle/8xPRpFU5N3kovArV6",
+			),
+		],
+	];
+	const buttonsHtml = heroButtons
+		.filter(([label]) => label.trim().length > 0)
+		.map(([label, href]) => renderHeroButton(label, href))
+		.join("\n\t\t\t\t\t\t\t\t\t\t\t");
 
 	return `${renderHead(content, s(content, "site_title", "Limestone English Medium Coaching"))}
 <body class="host_version">
@@ -397,9 +429,9 @@ export function renderIndexPage(content: SiteContent): string {
 									<div class="big-tagline">
 										<h2><strong>${escapeHtml(s(content, "hero_heading_strong", "Limestone"))}  </strong> ${escapeHtml(s(content, "hero_heading_rest", "English Medium Coaching"))}</h2>
 										<p class="lead">${escapeHtml(s(content, "hero_subtitle"))} </p>
-											<a href="${escapeHtml(btn1Url)}" class="hover-btn-new"><span>${escapeHtml(s(content, "hero_btn1_text", "Contact Us"))}</span></a>
-											&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-											<a href="${escapeHtml(btn2Url)}" class="hover-btn-new"><span>${escapeHtml(s(content, "hero_btn2_text", "Read More"))}</span></a>
+										<div class="hero-cta-group">
+											${buttonsHtml}
+										</div>
 									</div>
 								</div>
 							</div><!-- end row -->
