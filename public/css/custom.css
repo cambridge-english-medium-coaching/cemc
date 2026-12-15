@@ -204,26 +204,33 @@ body.host_version .first-section .lead {
 /* Black & White Buttons */
 .hover-btn-new,
 .big-tagline a.hover-btn-new {
-	background: rgba(0, 0, 0, 0.55) !important;
+	background: var(--cemc-black) !important;
 	border: 2px solid var(--cemc-white) !important;
 	border-radius: 4px;
 	overflow: hidden;
 }
 
 .big-tagline a.hover-btn-new::before,
-.big-tagline a.hover-btn-new::after,
-.hover-btn-new::before,
-.hover-btn-new::after {
+.hover-btn-new::before {
 	background: var(--cemc-white) !important;
 }
 
+.big-tagline a.hover-btn-new::after,
+.hover-btn-new::after {
+	background: var(--cemc-black) !important;
+}
+
 .big-tagline a.hover-btn-new span,
+.first-section .big-tagline a.hover-btn-new span,
 .hover-btn-new span {
-	color: var(--cemc-white);
+	position: relative;
+	z-index: 2;
+	color: var(--cemc-white) !important;
 	transition: color 0.3s ease;
 }
 
 .big-tagline a.hover-btn-new:hover span,
+.first-section .big-tagline a.hover-btn-new:hover span,
 .hover-btn-new:hover span {
 	color: var(--cemc-black) !important;
 }
