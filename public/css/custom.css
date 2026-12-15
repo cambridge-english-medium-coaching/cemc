@@ -327,6 +327,16 @@ body.host_version .first-section .lead {
 	background: var(--cemc-mid-blue);
 }
 
+.logos img {
+	filter: brightness(0) invert(1);
+	opacity: 0.78;
+	transition: opacity 0.2s ease;
+}
+
+.logos img:hover {
+	opacity: 1;
+}
+
 /* Contact Page */
 #contact .section-title h3 {
 	color: var(--cemc-deep-blue);
@@ -338,7 +348,7 @@ body.host_version .first-section .lead {
 
 /* Footer & Copyrights */
 .footer {
-	background: var(--cemc-deep-blue) url("images/world-map.png") no-repeat center;
+	background: var(--cemc-deep-blue) url("../images/world-map.png") no-repeat center;
 	color: var(--cemc-ice-blue);
 }
 
