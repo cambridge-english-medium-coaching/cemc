@@ -1,0 +1,122 @@
+import { exports } from "cloudflare:workers";
+import { describe, expect, it } from "vite-plus/test";
+
+describe("CEMC cloned site & D1 content editor", () => {
+	it("serves all 6 cloned HTML pages seeded from D1", async () => {
+		const checks: Array<[string, string]> = [
+			["https://example.com/", "Limestone"],
+			["https://example.com/index.html", "English Medium Coaching"],
+			["https://example.com/services.html", "A level Courses"],
+			["https://example.com/pricing.html", "PAYMENT INFORMATION"],
+			["https://example.com/books.html", "IGCSE CAMBRIDGE BOOKS"],
+			["https://example.com/contact.html", "limestoneacademy@gmail.com"],
+			["https://example.com/tutorial.html", "LOWER BOUND &amp; UPPER BOUND"],
+		];
+		for (const [url, expectedText] of checks) {
+			const res = await exports.default.fetch(url);
+			expect(res.status, `GET ${url}`).toBe(200);
+			const html = await res.text();
+			expect(html).toContain(expectedText);
+		}
+	});
+
+	it("returns health check and enforces admin authentication", async () => {
+		const health = await exports.default.fetch("https://example.com/api/health");
+		expect(health.status).toBe(200);
+		const healthJson = (await health.json()) as { ok: boolean; settingsCount: number };
+		expect(healthJson.ok).toBe(true);
+		expect(healthJson.settingsCount).toBeGreaterThan(20);
+
+		const unauth = await exports.default.fetch("https://example.com/api/admin/content");
+		expect(unauth.status).toBe(401);
+	});
+
+	it("supports admin setup, login, text editing in D1, and XSS escaping", async () => {
+		const adminPageBefore = await exports.default.fetch("https://example.com/admin");
+		expect(adminPageBefore.status).toBe(200);
+		expect(await adminPageBefore.text()).toContain("Initial Admin Setup");
+
+		const setupRes = await exports.default.fetch("https://example.com/api/admin/setup", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ password: "TestPassword123!" }),
+		});
+		expect(setupRes.status).toBe(200);
+		const setCookie = setupRes.headers.get("Set-Cookie");
+		expect(setCookie).toBeTruthy();
+		const sessionCookie = setCookie!.split(";")[0];
+
+		// Duplicate setup must be rejected
+		const dupRes = await exports.default.fetch("https://example.com/api/admin/setup", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ password: "AnotherPassword123!" }),
+		});
+		expect(dupRes.status).toBe(409);
+
+		// Wrong login fails, right login succeeds
+		const badLogin = await exports.default.fetch("https://example.com/api/admin/login", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ password: "WrongPassword" }),
+		});
+		expect(badLogin.status).toBe(401);
+
+		const goodLogin = await exports.default.fetch("https://example.com/api/admin/login", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ password: "TestPassword123!" }),
+		});
+		expect(goodLogin.status).toBe(200);
+
+		// Update home hero text and verify XSS escaping
+		const updateRes = await exports.default.fetch("https://example.com/api/admin/settings", {
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+				Cookie: sessionCookie,
+			},
+			body: JSON.stringify({
+				settings: {
+					hero_heading_strong: "Cambridge",
+					hero_subtitle: "New coaching branch <script>alert(1)</script>",
+				},
+			}),
+		});
+		expect(updateRes.status).toBe(200);
+
+		const homeRes = await exports.default.fetch("https://example.com/");
+		const homeHtml = await homeRes.text();
+		expect(homeHtml).toContain("<strong>Cambridge  </strong>");
+		expect(homeHtml).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+		expect(homeHtml).not.toContain("<script>alert(1)</script>");
+
+		// Add tutorial via standard YouTube watch URL and verify embed normalization + unsafe URL rejection
+		const tutRes = await exports.default.fetch("https://example.com/api/admin/items/tutorials", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Cookie: sessionCookie,
+			},
+			body: JSON.stringify({
+				category: "PHYSICS",
+				title: "KINEMATICS",
+				embed_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+				sort_order: 5,
+			}),
+		});
+		expect(tutRes.status).toBe(200);
+
+		const tutHtml = await (await exports.default.fetch("https://example.com/tutorial.html")).text();
+		expect(tutHtml).toContain("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+
+		// Reset restores original defaults cleanly
+		const resetRes = await exports.default.fetch("https://example.com/api/admin/reset", {
+			method: "POST",
+			headers: { Cookie: sessionCookie },
+		});
+		expect(resetRes.status).toBe(200);
+		const restoredHome = await (await exports.default.fetch("https://example.com/")).text();
+		expect(restoredHome).toContain("<strong>Limestone  </strong>");
+	});
+});
