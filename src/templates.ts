@@ -190,7 +190,7 @@ function renderHeader(content: SiteContent, activePage: PageSlug): string {
 		<nav class="navbar navbar-expand-lg navbar-light bg-light">
 			<div class="container-fluid">
 				<a class="navbar-brand" href="/">
-					<img src="${escapeHtml(logoUrl)}" alt="CEMC" class="cemc-logo" />
+					<img src="${escapeHtml(logoUrl)}" alt="CEM Coaching" class="cemc-logo" />
 				</a>
 				<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbars-host" aria-controls="navbars-rs-food" aria-expanded="false" aria-label="Toggle navigation">
 					<span class="icon-bar"></span>

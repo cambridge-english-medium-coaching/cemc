@@ -109,7 +109,7 @@ function getEdgeCache(): Cache | null {
 	}
 }
 
-const EDGE_CACHE_VERSION = "v4";
+const EDGE_CACHE_VERSION = "v5";
 const MEMORY_CACHE_TTL_MS = 15_000;
 let memoryContentCache: {
 	content: SiteContent;

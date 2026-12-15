@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 52" width="212" height="52" role="img" aria-label="CEMC Coaching Logo">
-  <!-- Notepad + Pen Icon (Black & White) -->
-  <g transform="translate(2, 2)">
-    <!-- White badge backing on black header -->
-    <rect x="0" y="2" width="44" height="44" rx="10" fill="#ffffff" stroke="#e5e5e5" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 52" width="148" height="52" role="img" aria-label="CEM Coaching Logo">
+  <title>CEM Coaching</title>
+  <!-- Notepad + Pen Icon Badge (y=4..48, height=44) -->
+  <g transform="translate(4, 4)">
+    <rect x="0" y="0" width="44" height="44" rx="10" fill="#ffffff"/>
     <!-- Notepad sheet -->
-    <rect x="8" y="8" width="25" height="31" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <rect x="8" y="6.5" width="24" height="31" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2.1"/>
     <!-- Top spiral binding rings -->
-    <rect x="12" y="5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
-    <rect x="18.8" y="5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
-    <rect x="25.6" y="5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
+    <rect x="12" y="3.5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
+    <rect x="18.3" y="3.5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
+    <rect x="24.6" y="3.5" width="3.4" height="5.5" rx="1.6" fill="#000000"/>
     <!-- Ruled lines -->
-    <line x1="12.5" y1="16.5" x2="28.5" y2="16.5" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-    <line x1="12.5" y1="22.5" x2="26.5" y2="22.5" stroke="#404040" stroke-width="2" stroke-linecap="round"/>
-    <line x1="12.5" y1="28.5" x2="22.5" y2="28.5" stroke="#737373" stroke-width="2" stroke-linecap="round"/>
-    <line x1="12.5" y1="34" x2="19.5" y2="34" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12.5" y1="15" x2="27.5" y2="15" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12.5" y1="21" x2="25.5" y2="21" stroke="#404040" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12.5" y1="27" x2="22" y2="27" stroke="#737373" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12.5" y1="32.5" x2="19.5" y2="32.5" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round"/>
     <!-- Diagonal Pen -->
-    <g transform="translate(32.5, 21) rotate(38)">
+    <g transform="translate(32.5, 20.5) rotate(38)">
       <rect x="-3.4" y="-12" width="6.8" height="22" rx="1.6" fill="#000000"/>
       <rect x="-2.1" y="-10.5" width="4.2" height="16" rx="0.9" fill="#262626"/>
       <rect x="-2.1" y="-7.2" width="4.2" height="2" rx="0.5" fill="#ffffff"/>
@@ -24,8 +24,31 @@
     </g>
   </g>
 
-  <!-- Wordmark -->
-  <text x="56" y="31" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="29" font-weight="800" letter-spacing="2" fill="#ffffff">CEMC</text>
-  <rect x="57" y="36" width="26" height="2" rx="1" fill="#ffffff"/>
-  <text x="88" y="40.5" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.6" fill="#e5e5e5">COACHING</text>
+  <!-- Stacked Wordmark: CEM (y=4..32) + COACHING (y=38..48), total height=44 matching icon -->
+  <g fill="#ffffff">
+    <!-- C -->
+    <path d="M 83.61 12.6 A 12.8 14 0 1 0 83.61 23.4 L 77.56 23.4 A 7 8.4 0 1 1 77.56 12.6 Z"/>
+    <!-- E -->
+    <path d="M 89.2 4 H 108.6 V 9.4 H 95.2 V 15.2 H 106.2 V 20.4 H 95.2 V 26.6 H 108.6 V 32 H 89.2 Z"/>
+    <!-- M -->
+    <path d="M 114.4 4 H 120.6 L 128.7 17.5 L 136.8 4 H 143 V 32 H 137.2 V 14.5 L 130.5 25.8 H 126.9 L 120.2 14.5 V 32 H 114.4 Z"/>
+
+    <!-- COACHING (x=59..143, y=38..48) -->
+    <!-- C -->
+    <path d="M 66.28 41 A 3.8 5 0 1 0 66.28 45 L 64.1 45 A 1.7 3.1 0 1 1 64.1 41 Z"/>
+    <!-- O -->
+    <path d="M 74.4 38 A 3.9 5 0 0 0 74.4 48 A 3.9 5 0 0 0 74.4 38 Z M 74.4 39.9 A 1.8 3.1 0 0 1 74.4 46.1 A 1.8 3.1 0 0 1 74.4 39.9 Z"/>
+    <!-- A -->
+    <path d="M 85.2 38 H 87.4 L 90.1 48 H 87.9 L 87.48 46 H 85.12 L 84.7 48 H 82.5 Z M 86.3 40.3 L 85.47 44.3 H 87.13 Z"/>
+    <!-- C -->
+    <path d="M 101.58 41 A 3.8 5 0 1 0 101.58 45 L 99.4 45 A 1.7 3.1 0 1 1 99.4 41 Z"/>
+    <!-- H -->
+    <path d="M 105.8 38 H 107.9 V 42.1 H 110.9 V 38 H 113 V 48 H 110.9 V 43.9 H 107.9 V 48 H 105.8 Z"/>
+    <!-- I -->
+    <path d="M 117.2 38 H 119.4 V 48 H 117.2 Z"/>
+    <!-- N -->
+    <path d="M 123.6 38 H 125.8 L 129 43.8 V 38 H 131 V 48 H 128.8 L 125.6 42.2 V 48 H 123.6 Z"/>
+    <!-- G -->
+    <path d="M 142.64 40.9 A 3.9 5 0 1 0 143 43 V 42.6 H 139.2 V 44.3 H 140.73 A 1.8 3.1 0 1 1 140.42 40.9 Z"/>
+  </g>
 </svg>
