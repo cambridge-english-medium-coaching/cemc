@@ -2,10 +2,14 @@ import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vite-plus/test";
 
 describe("CEMC cloned site & D1 content editor", () => {
-	it("serves all 6 cloned HTML pages seeded from D1", async () => {
+	it("serves all 6 cloned HTML pages seeded from D1 with automatic current year", async () => {
+		const currentYear = new Intl.DateTimeFormat("en-US", {
+			timeZone: "Asia/Dhaka",
+			year: "numeric",
+		}).format(new Date());
 		const checks: Array<[string, string]> = [
 			["https://example.com/", "Limestone"],
-			["https://example.com/index.html", "English Medium Coaching"],
+			["https://example.com/index.html", `All Rights Reserved. © ${currentYear}`],
 			["https://example.com/services.html", "A level Courses"],
 			["https://example.com/pricing.html", "PAYMENT INFORMATION"],
 			["https://example.com/books.html", "IGCSE CAMBRIDGE BOOKS"],
@@ -17,6 +21,7 @@ describe("CEMC cloned site & D1 content editor", () => {
 			expect(res.status, `GET ${url}`).toBe(200);
 			const html = await res.text();
 			expect(html).toContain(expectedText);
+			expect(html).not.toContain("© 2018");
 		}
 	});
 

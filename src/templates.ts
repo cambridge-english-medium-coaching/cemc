@@ -290,17 +290,39 @@ function renderFullFooter(content: SiteContent): string {
     </footer><!-- end footer -->`;
 }
 
+function getCurrentYear(): string {
+	try {
+		return new Intl.DateTimeFormat("en-US", {
+			timeZone: "Asia/Dhaka",
+			year: "numeric",
+		}).format(new Date());
+	} catch {
+		return String(new Date().getFullYear());
+	}
+}
+
+function resolveAutoYear(text: string): string {
+	const year = getCurrentYear();
+	if (/\{year\}/i.test(text)) {
+		return text.replace(/\{year\}/gi, year);
+	}
+	return text.replace(/©\s*\d{4}\b/, `© ${year}`);
+}
+
 function renderCopyrights(content: SiteContent): string {
 	const brandUrl = sanitizeUrl(s(content, "copyright_brand_url", "#"), "#");
 	const creditUrl = sanitizeUrl(
 		s(content, "copyright_credit_url", "https://html.design/"),
 		"https://html.design/",
 	);
+	const copyrightText = resolveAutoYear(
+		s(content, "copyright_text", "All Rights Reserved. © {year}"),
+	);
 	return `<div class="copyrights">
         <div class="container">
             <div class="footer-distributed">
                 <div class="footer-center">
-                    <p class="footer-company-name">${escapeHtml(s(content, "copyright_text", "All Rights Reserved. © 2018"))} <a href="${escapeHtml(brandUrl)}">${escapeHtml(s(content, "copyright_brand", "SmartEDU"))}</a> ${escapeHtml(s(content, "copyright_credit_prefix", "Design By :"))} <a href="${escapeHtml(creditUrl)}">${escapeHtml(s(content, "copyright_credit_name", "html design"))}</a></p>
+                    <p class="footer-company-name">${escapeHtml(copyrightText)} <a href="${escapeHtml(brandUrl)}">${escapeHtml(s(content, "copyright_brand", "SmartEDU"))}</a> ${escapeHtml(s(content, "copyright_credit_prefix", "Design By :"))} <a href="${escapeHtml(creditUrl)}">${escapeHtml(s(content, "copyright_credit_name", "html design"))}</a></p>
                 </div>
             </div>
         </div><!-- end container -->
