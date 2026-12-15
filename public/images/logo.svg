@@ -1,35 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" width="220" height="56" role="img" aria-label="CEMC Logo">
-  <!-- Notepad + Pen Icon -->
+  <!-- Notepad + Pen Icon (Deep Blue & White) -->
   <g transform="translate(2, 4)">
-    <!-- Soft amber accent backing -->
-    <rect x="0" y="2" width="44" height="44" rx="11" fill="#eea412"/>
+    <!-- White badge backing -->
+    <rect x="0" y="2" width="44" height="44" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
     <!-- Notepad sheet -->
-    <rect x="8" y="8" width="26" height="32" rx="3.5" fill="#ffffff" stroke="#1f2a44" stroke-width="1.8"/>
+    <rect x="8" y="8" width="26" height="32" rx="3.5" fill="#f8fafc" stroke="#0a2463" stroke-width="1.9"/>
     <!-- Top binding rings -->
-    <rect x="12.5" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#1f2a44"/>
-    <rect x="19.2" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#1f2a44"/>
-    <rect x="26" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#1f2a44"/>
+    <rect x="12.5" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#0a2463"/>
+    <rect x="19.2" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#0a2463"/>
+    <rect x="26" y="5.5" width="3.5" height="5.5" rx="1.6" fill="#0a2463"/>
     <!-- Notepad lines -->
-    <line x1="13" y1="17" x2="29" y2="17" stroke="#4c5a7d" stroke-width="2" stroke-linecap="round"/>
-    <line x1="13" y1="23" x2="27" y2="23" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
-    <line x1="13" y1="29" x2="23" y2="29" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
-    <line x1="13" y1="35" x2="20" y2="35" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+    <line x1="13" y1="17" x2="29" y2="17" stroke="#0a2463" stroke-width="2" stroke-linecap="round"/>
+    <line x1="13" y1="23" x2="27" y2="23" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
+    <line x1="13" y1="29" x2="23" y2="29" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+    <line x1="13" y1="35" x2="20" y2="35" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
     <!-- Diagonal Pen -->
     <g transform="translate(33, 21) rotate(38)">
-      <!-- Pen shadow/outline -->
-      <rect x="-3.4" y="-12" width="6.8" height="22" rx="1.6" fill="#1f2a44"/>
+      <!-- Pen outline -->
+      <rect x="-3.4" y="-12" width="6.8" height="22" rx="1.6" fill="#061539"/>
       <!-- Pen body -->
-      <rect x="-2.3" y="-10.8" width="4.6" height="16.5" rx="1" fill="#ffd166"/>
+      <rect x="-2.3" y="-10.8" width="4.6" height="16.5" rx="1" fill="#1d4ed8"/>
       <!-- Pen cap/band -->
-      <rect x="-2.3" y="-10.8" width="4.6" height="4.2" rx="1" fill="#4c5a7d"/>
+      <rect x="-2.3" y="-10.8" width="4.6" height="4.2" rx="1" fill="#0a2463"/>
       <!-- Pen cone & nib -->
-      <polygon points="-2.3,5.7 2.3,5.7 0,11.6" fill="#ffffff" stroke="#1f2a44" stroke-width="1"/>
-      <circle cx="0" cy="11.2" r="0.9" fill="#1f2a44"/>
+      <polygon points="-2.3,5.7 2.3,5.7 0,11.6" fill="#ffffff" stroke="#061539" stroke-width="1"/>
+      <circle cx="0" cy="11.2" r="0.9" fill="#061539"/>
     </g>
   </g>
 
   <!-- Wordmark -->
   <text x="58" y="34" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="2.2" fill="#ffffff">CEMC</text>
-  <rect x="59" y="39" width="28" height="2.4" rx="1.2" fill="#eea412"/>
-  <text x="91" y="44.5" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="8.6" font-weight="600" letter-spacing="1.4" fill="#ffd166">COACHING</text>
+  <rect x="59" y="39" width="28" height="2.4" rx="1.2" fill="#93c5fd"/>
+  <text x="91" y="44.5" font-family="'Rubik', 'Segoe UI', Arial, sans-serif" font-size="8.6" font-weight="600" letter-spacing="1.4" fill="#dbeafe">COACHING</text>
 </svg>

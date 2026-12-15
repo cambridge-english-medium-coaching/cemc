@@ -1,5 +1,84 @@
-/** ADD YOUR AWESOME CODES HERE **/
+/** Deep Blue (#0a2463) & White (#ffffff) Theme + Sticky Header **/
 
+:root {
+	--cemc-deep-blue: #0a2463;
+	--cemc-dark-navy: #061539;
+	--cemc-royal-blue: #1d4ed8;
+	--cemc-mid-blue: #123985;
+	--cemc-sky-blue: #93c5fd;
+	--cemc-ice-blue: #dbeafe;
+	--cemc-white: #ffffff;
+}
+
+html,
+body {
+	height: auto;
+	min-height: 100%;
+	background-color: var(--cemc-white);
+}
+
+/* Preloader */
+#preloader {
+	background-color: var(--cemc-deep-blue);
+}
+
+.loader-container:before,
+.loader-container:after,
+.progress-br .progress__item:before,
+.progress-br.shadow:before,
+.progress-br.shadow:after {
+	border-color: var(--cemc-white);
+}
+
+/* Sticky Header Menu */
+.top-navbar {
+	position: sticky;
+	top: 0;
+	left: 0;
+	width: 100%;
+	z-index: 1030;
+}
+
+.top-navbar .bg-light {
+	background: var(--cemc-deep-blue) !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+	box-shadow: 0 4px 18px rgba(6, 21, 57, 0.28);
+}
+
+.top-navbar .navbar-light .navbar-nav .nav-link {
+	color: var(--cemc-white);
+}
+
+.top-navbar .navbar-light .navbar-nav .nav-item::after,
+.top-navbar .navbar-light .navbar-nav .nav-item .nav-link::before,
+.top-navbar .navbar-light .navbar-nav .nav-item .nav-link::after {
+	background: var(--cemc-sky-blue);
+}
+
+.top-navbar .navbar-light .navbar-nav .nav-item.active .nav-link,
+.top-navbar .navbar-light .navbar-nav .nav-item .nav-link:hover,
+.top-navbar .navbar-light .navbar-nav .nav-item .nav-link:focus {
+	color: var(--cemc-sky-blue);
+}
+
+.top-navbar .navbar-light .navbar-nav li .dropdown-menu a:hover {
+	background: var(--cemc-royal-blue);
+	color: var(--cemc-white);
+}
+
+.navbar-toggler {
+	border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.navbar-toggler .icon-bar {
+	background-color: var(--cemc-white);
+}
+
+.navbar-toggler:hover {
+	background: var(--cemc-royal-blue);
+}
+
+/* Full-Width Hero Section & Deep Blue Overlay */
 #carouselExampleControls.box-slider,
 #carouselExampleControls .carousel-inner,
 #carouselExampleControls .carousel-item,
@@ -7,6 +86,11 @@ body.host_version .first-section {
 	width: 100%;
 	max-width: 100%;
 	margin: 0;
+}
+
+#carouselExampleControls.box-slider,
+body.host_version .first-section {
+	min-height: calc(100vh - 76px);
 }
 
 body.host_version .first-section {
@@ -27,9 +111,9 @@ body.host_version .first-section::before {
 	height: 100%;
 	background: linear-gradient(
 		110deg,
-		rgba(18, 28, 48, 0.56) 0%,
-		rgba(18, 28, 48, 0.72) 52%,
-		rgba(12, 20, 36, 0.84) 100%
+		rgba(8, 24, 68, 0.58) 0%,
+		rgba(10, 36, 99, 0.76) 52%,
+		rgba(6, 21, 57, 0.90) 100%
 	);
 	z-index: 1;
 	pointer-events: none;
@@ -44,5 +128,290 @@ body.host_version .first-section .dtab {
 
 body.host_version .first-section h2,
 body.host_version .first-section .lead {
-	text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+	text-shadow: 0 2px 14px rgba(6, 21, 57, 0.5);
+}
+
+.first-section h2 strong {
+	color: var(--cemc-sky-blue);
+}
+
+/* Deep Blue & White Buttons */
+.hover-btn-new,
+.big-tagline a.hover-btn-new {
+	border: 2px solid var(--cemc-white);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.big-tagline a.hover-btn-new::before,
+.hover-btn-new::before {
+	background: var(--cemc-white) !important;
+}
+
+.big-tagline a.hover-btn-new::after,
+.hover-btn-new::after {
+	background: var(--cemc-mid-blue) !important;
+}
+
+.big-tagline a.hover-btn-new span,
+.hover-btn-new span {
+	color: var(--cemc-white);
+	transition: color 0.3s ease;
+}
+
+.big-tagline a.hover-btn-new:hover span,
+.hover-btn-new:hover span {
+	color: var(--cemc-deep-blue) !important;
+}
+
+.carousel-indicators li {
+	background-color: rgba(255, 255, 255, 0.45);
+}
+
+.carousel-indicators li.active {
+	background-color: var(--cemc-white);
+}
+
+/* Inner Page Banners */
+.all-title-box {
+	position: relative;
+	overflow: hidden;
+}
+
+.all-title-box::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(10, 36, 99, 0.78);
+	z-index: 1;
+}
+
+.all-title-box .container {
+	position: relative;
+	z-index: 2;
+}
+
+.all-title-box h1,
+.all-title-box span.m_1 {
+	color: var(--cemc-white);
+}
+
+/* Services Cards */
+.course-item {
+	background: var(--cemc-white);
+	box-shadow: 0 4px 18px rgba(10, 36, 99, 0.06);
+}
+
+.course-br {
+	border: 1px solid #cbd5e1;
+}
+
+.course-meta-bot {
+	border: 1px solid #cbd5e1;
+	border-top: 0;
+}
+
+.course-title a {
+	color: var(--cemc-deep-blue);
+}
+
+.course-item:hover .course-title a,
+.course-meta-bot ul li:hover {
+	color: var(--cemc-royal-blue);
+}
+
+.course-rating,
+.course-rating i,
+.course-meta-bot ul li i {
+	color: var(--cemc-royal-blue);
+}
+
+/* Pricing Cards */
+.pricingTable {
+	background: var(--cemc-white);
+	border: 1px solid #dbeafe;
+	border-radius: 6px;
+	overflow: hidden;
+	margin-bottom: 30px;
+}
+
+.pricingTable .pricingTable-header,
+.pricingTable.pink .pricingTable-header,
+.pricingTable.orange .pricingTable-header {
+	background: var(--cemc-deep-blue);
+	border-top: 4px solid var(--cemc-royal-blue);
+	color: var(--cemc-white);
+}
+
+.pricingTable.orange .pricingTable-header {
+	background: var(--cemc-mid-blue);
+}
+
+.pricingTable .pricingContent > i {
+	color: var(--cemc-royal-blue);
+}
+
+/* Books Cards */
+.our-team {
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	overflow: hidden;
+	background: var(--cemc-white);
+}
+
+.our-team .social {
+	background: rgba(10, 36, 99, 0.92);
+	color: var(--cemc-white);
+}
+
+.our-team .social ul li {
+	color: var(--cemc-white);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.our-team .team-content {
+	background: var(--cemc-white);
+	color: var(--cemc-deep-blue);
+}
+
+.our-team .team-content .title {
+	color: var(--cemc-deep-blue);
+}
+
+.our-team .post {
+	color: #475569;
+}
+
+.our-team:hover .team-content {
+	background: var(--cemc-deep-blue);
+}
+
+.our-team:hover .team-content .title {
+	color: var(--cemc-white);
+}
+
+.our-team:hover .post {
+	color: var(--cemc-ice-blue);
+}
+
+/* Testimonials & Partner Logos */
+#testimonials.parallax {
+	position: relative;
+}
+
+#testimonials.parallax::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(10, 36, 99, 0.84);
+	z-index: 1;
+}
+
+#testimonials .container {
+	position: relative;
+	z-index: 2;
+}
+
+.desc h3 i {
+	color: var(--cemc-royal-blue);
+}
+
+.owl-theme .owl-dots .owl-dot.active span,
+.owl-theme .owl-dots .owl-dot:hover span {
+	background: var(--cemc-royal-blue) !important;
+}
+
+.section.dbcolor {
+	background: var(--cemc-mid-blue);
+}
+
+/* Contact Page */
+#contact .section-title h3 {
+	color: var(--cemc-deep-blue);
+}
+
+#contact .section-title a {
+	color: var(--cemc-royal-blue);
+}
+
+/* Footer & Copyrights */
+.footer {
+	background: var(--cemc-deep-blue) url("images/world-map.png") no-repeat center;
+	color: var(--cemc-ice-blue);
+}
+
+.footer-links a {
+	color: var(--cemc-ice-blue);
+}
+
+.footer-links a:hover,
+.footer a:hover {
+	color: var(--cemc-white) !important;
+}
+
+.footer-links-soi li a {
+	background: var(--cemc-white);
+	color: var(--cemc-deep-blue);
+}
+
+.footer-links-soi li a:hover {
+	background: var(--cemc-royal-blue);
+}
+
+.footer-links-soi li a:hover i {
+	color: var(--cemc-white);
+}
+
+.copyrights {
+	background-color: var(--cemc-dark-navy);
+	border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.footer-distributed .footer-company-name {
+	color: #cbd5e1;
+}
+
+.footer-distributed .footer-company-name a {
+	color: var(--cemc-white);
+}
+
+.footer-distributed .footer-company-name a:hover {
+	color: var(--cemc-sky-blue);
+}
+
+/* Scroll to Top Button */
+.dmtop,
+body.host_version .dmtop {
+	background-color: var(--cemc-deep-blue);
+	border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+body.host_version .dmtop:hover,
+.dmtop:hover {
+	background: var(--cemc-royal-blue) !important;
+}
+
+/* Customer Login Modal Tabs */
+.customer-box .nav-tabs > li > a {
+	background: var(--cemc-deep-blue);
+	color: var(--cemc-white);
+}
+
+.customer-box .nav-tabs > li > a.active,
+.customer-box .nav-tabs > li > a:hover {
+	background: var(--cemc-royal-blue);
+	color: var(--cemc-white);
+}
+
+body.host_version .grd1 {
+	background: var(--cemc-deep-blue);
+	color: var(--cemc-white) !important;
+}
+
+body.host_version .grd1:hover,
+body.host_version .grd1:focus {
+	background: var(--cemc-royal-blue);
+	color: var(--cemc-white) !important;
 }

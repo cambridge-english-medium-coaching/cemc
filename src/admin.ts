@@ -9,14 +9,14 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
 <title>CEMC Admin — Content Editor</title>
 <style>
   :root {
-    --bg: #f4f6f9;
+    --bg: #f4f7fb;
     --surface: #ffffff;
-    --border: #dce3ec;
-    --text: #1c2430;
-    --muted: #607085;
-    --primary: #eea412;
-    --primary-dark: #d28d07;
-    --navy: #1f2a44;
+    --border: #d5dfec;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --primary-dark: #0a2463;
+    --navy: #0a2463;
     --danger: #d93025;
     --success: #15803d;
   }
@@ -59,7 +59,7 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
   }
   textarea { min-height: 74px; resize: vertical; }
   input:focus, textarea:focus, select:focus {
-    outline: 2px solid rgba(238, 164, 18, 0.35);
+    outline: 2px solid rgba(29, 78, 216, 0.28);
     border-color: var(--primary);
   }
   .btn {
@@ -76,8 +76,8 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
     cursor: pointer;
     text-decoration: none;
   }
-  .btn-primary { background: var(--primary); color: #111827; }
-  .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+  .btn-primary { background: var(--primary); color: #ffffff; }
+  .btn-primary:hover { background: var(--primary-dark); color: #ffffff; }
   .btn-navy { background: var(--navy); color: #fff; }
   .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
   .btn-outline:hover { background: #f8fafc; }
@@ -94,7 +94,7 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
     gap: 12px;
   }
   .topbar-brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
-  .badge { background: rgba(238, 164, 18, 0.2); color: #ffd06b; padding: 3px 8px; border-radius: 999px; font-size: 11px; }
+  .badge { background: rgba(255, 255, 255, 0.16); color: #dbeafe; padding: 3px 8px; border-radius: 999px; font-size: 11px; }
   .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .topbar a.link-pill {
     color: #e2e8f0;
@@ -137,7 +137,7 @@ export function renderAdminPage(options: { authenticated: boolean; configured: b
     cursor: pointer;
     margin-bottom: 4px;
   }
-  .tab-btn.active { background: #fff7e6; color: #9a5b00; }
+  .tab-btn.active { background: #eff6ff; color: #0a2463; }
   .tab-btn:hover:not(.active) { background: #f8fafc; color: var(--text); }
   .panel {
     background: var(--surface);
