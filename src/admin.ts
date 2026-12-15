@@ -259,7 +259,7 @@ function renderDashboardShell(): string {
 	return `<div class="topbar">
   <div class="topbar-brand">
     <span>CEMC Site Editor</span>
-    <span class="badge">SQLite D1</span>
+    <span class="badge">Edge Cache + Supabase + D1</span>
   </div>
   <div class="topbar-actions">
     <a class="link-pill" href="/" target="_blank">Home</a>
@@ -268,6 +268,7 @@ function renderDashboardShell(): string {
     <a class="link-pill" href="/books" target="_blank">Books</a>
     <a class="link-pill" href="/contact" target="_blank">Contact</a>
     <a class="link-pill" href="/tutorial" target="_blank">Tutorial</a>
+    <button class="btn btn-outline" id="btn-sync" type="button">Sync D1 &rarr; Supabase</button>
     <button class="btn btn-outline" id="btn-change-pw" type="button">Password</button>
     <button class="btn btn-outline" id="btn-reset" type="button">Reset Defaults</button>
     <button class="btn btn-danger" id="btn-logout" type="button">Logout</button>
@@ -360,9 +361,32 @@ function fieldInput(labelText, value, onInput, type = "text", options = null) {
   return wrap;
 }
 
+function renderHybridBanner(panel) {
+  const h = state && state.hybrid;
+  if (!h) return;
+  const parts = [
+    h.edgeCacheEnabled ? "Edge Cache: Active" : "Edge Cache: Direct",
+    h.supabaseReadConfigured ? "Supabase Reads: Connected" : "Supabase Reads: Off",
+    h.supabaseWriteConfigured
+      ? (h.d1SyncPending ? "2-Way Sync: Pending" : "2-Way Sync: Active")
+      : "2-Way Sync: D1 Local Only (set SUPABASE_SECRET_KEY in Cloudflare Secrets to push writes)",
+  ];
+  const bar = el("div", {
+    style: "background:#f5f5f5;border:1px solid #d4d4d4;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;font-weight:600;color:#171717;",
+    textContent: parts.join("  |  ")
+  });
+  panel.appendChild(bar);
+}
+
 async function reloadState() {
   state = await api("/api/admin/content");
   renderCurrentTab();
+}
+
+function showWriteToast(res, label) {
+  if (res && res.syncedToSupabase) showToast(label + " (D1 + Supabase synced, Edge Cache purged)");
+  else if (res && res.syncError) showToast(label + " in D1 (Supabase sync warning: " + res.syncError + ")", false);
+  else showToast(label + " in D1 (Edge Cache purged)");
 }
 
 function renderSettingsTab(panel) {
@@ -375,8 +399,8 @@ function renderSettingsTab(panel) {
       return;
     }
     try {
-      await api("/api/admin/settings", "PUT", { settings: dirty });
-      showToast("Modified settings saved to D1!");
+      const res = await api("/api/admin/settings", "PUT", { settings: dirty });
+      showWriteToast(res, "Settings saved");
       await reloadState();
     } catch (e) { showToast(e.message, false); }
   };
@@ -446,8 +470,8 @@ function renderCrudTab(panel, config) {
         onClick: async () => {
           if (!confirm("Delete this item?")) return;
           try {
-            await api("/api/admin/items/" + config.table + "/" + draft.id, "DELETE");
-            showToast("Deleted");
+            const res = await api("/api/admin/items/" + config.table + "/" + draft.id, "DELETE");
+            showWriteToast(res, "Deleted");
             await reloadState();
           } catch (e) { showToast(e.message, false); }
         }
@@ -458,8 +482,8 @@ function renderCrudTab(panel, config) {
       textContent: draft.id ? "Save Item" : "Create Item",
       onClick: async () => {
         try {
-          await api("/api/admin/items/" + config.table, "POST", draft);
-          showToast("Saved to D1!");
+          const res = await api("/api/admin/items/" + config.table, "POST", draft);
+          showWriteToast(res, "Item saved");
           await reloadState();
         } catch (e) { showToast(e.message, false); }
       }
@@ -581,6 +605,7 @@ function renderCurrentTab() {
   if (!state) return;
   const panel = document.getElementById("editor-panel");
   panel.innerHTML = "";
+  renderHybridBanner(panel);
   if (currentTab === "settings") renderSettingsTab(panel);
   else renderCrudTab(panel, CRUD_CONFIGS[currentTab]);
 }
@@ -594,16 +619,24 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
   });
 });
 
+document.getElementById("btn-sync").addEventListener("click", async () => {
+  try {
+    await api("/api/admin/sync", "POST");
+    showToast("D1 content synced to Supabase and Edge Cache purged!");
+    await reloadState();
+  } catch (e) { showToast(e.message, false); }
+});
+
 document.getElementById("btn-logout").addEventListener("click", async () => {
   await api("/api/admin/logout", "POST");
   window.location.reload();
 });
 
 document.getElementById("btn-reset").addEventListener("click", async () => {
-  if (!confirm("Reset all texts, courses, pricing, books, contacts, and tutorials back to the original Limestone clone defaults?")) return;
+  if (!confirm("Reset all texts, courses, pricing, books, contacts, and tutorials back to defaults?")) return;
   try {
-    await api("/api/admin/reset", "POST");
-    showToast("Restored defaults!");
+    const res = await api("/api/admin/reset", "POST");
+    showWriteToast(res, "Defaults restored");
     await reloadState();
   } catch (e) { showToast(e.message, false); }
 });

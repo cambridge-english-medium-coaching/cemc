@@ -11,6 +11,7 @@ import {
 	type DeletableTable,
 	deleteRowById,
 	ensureInitialized,
+	isD1SyncPending,
 	loadSiteContent,
 	resetAllContentToDefaults,
 	saveBook,
@@ -20,9 +21,19 @@ import {
 	saveService,
 	saveTestimonial,
 	saveTutorial,
+	setD1SyncPending,
 	updateSettingsBatch,
 } from "./db.ts";
+import {
+	isSupabaseReadConfigured,
+	isSupabaseWriteConfigured,
+	loadSiteContentFromSupabase,
+	probeSupabaseHealth,
+	type SupabaseRuntimeEnv,
+	syncAllContentToSupabase,
+} from "./supabase.ts";
 import { type PageSlug, renderPage } from "./templates.ts";
+import type { HybridDataSource, SiteContent } from "./types.ts";
 
 const PAGE_ROUTES: Record<string, PageSlug> = {
 	"/": "index",
@@ -89,6 +100,65 @@ function asNum(val: unknown, fallback = 0): number {
 	return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function getEdgeCache(): Cache | null {
+	try {
+		const storage = caches as unknown as { default?: Cache };
+		return storage.default ?? null;
+	} catch {
+		return null;
+	}
+}
+
+async function purgePublicPageCache(origin: string): Promise<void> {
+	const cache = getEdgeCache();
+	if (!cache) return;
+	await Promise.all(
+		Object.keys(PAGE_ROUTES).map((routePath) =>
+			cache.delete(new Request(`${origin}${routePath}`, { method: "GET" })),
+		),
+	);
+}
+
+async function loadHybridSiteContent(
+	env: Env,
+): Promise<{ content: SiteContent; source: HybridDataSource }> {
+	const supaEnv = env as Env & SupabaseRuntimeEnv;
+	const d1Ahead = await isD1SyncPending(env.DB);
+	if (d1Ahead) {
+		return { content: await loadSiteContent(env.DB), source: "d1-authoritative" };
+	}
+	if (isSupabaseReadConfigured(supaEnv)) {
+		const remote = await loadSiteContentFromSupabase(supaEnv);
+		if (remote) {
+			return { content: remote, source: "supabase" };
+		}
+	}
+	return { content: await loadSiteContent(env.DB), source: "d1-fallback" };
+}
+
+async function finalizeAdminWrite(
+	request: Request,
+	env: Env,
+): Promise<{ syncedToSupabase: boolean; syncError?: string }> {
+	const origin = new URL(request.url).origin;
+	await purgePublicPageCache(origin);
+	const supaEnv = env as Env & SupabaseRuntimeEnv;
+
+	if (isSupabaseWriteConfigured(supaEnv)) {
+		const snapshot = await loadSiteContent(env.DB);
+		const syncRes = await syncAllContentToSupabase(supaEnv, snapshot);
+		if (syncRes.ok) {
+			await setD1SyncPending(env.DB, false);
+			return { syncedToSupabase: true };
+		}
+		await setD1SyncPending(env.DB, true);
+		return { syncedToSupabase: false, syncError: syncRes.reason };
+	}
+
+	await setD1SyncPending(env.DB, true);
+	return { syncedToSupabase: false };
+}
+
 async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Response> {
 	await ensureInitialized(env.DB);
 	const path = url.pathname;
@@ -137,8 +207,37 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 	}
 
 	if (path === "/api/admin/content" && method === "GET") {
-		const content = await loadSiteContent(env.DB);
+		const [content, d1SyncPending] = await Promise.all([
+			loadSiteContent(env.DB),
+			isD1SyncPending(env.DB),
+		]);
+		content.hybrid = {
+			supabaseReadConfigured: isSupabaseReadConfigured(env),
+			supabaseWriteConfigured: isSupabaseWriteConfigured(env),
+			d1SyncPending,
+			edgeCacheEnabled: getEdgeCache() !== null,
+		};
 		return Response.json(content, { headers: { "Cache-Control": "no-store" } });
+	}
+
+	if (path === "/api/admin/sync" && method === "POST") {
+		await purgePublicPageCache(url.origin);
+		if (!isSupabaseWriteConfigured(env)) {
+			return Response.json(
+				{
+					error:
+						"SUPABASE_SECRET_KEY secret is not configured on Cloudflare Worker yet. Add it with `npx cf workers secrets update SUPABASE_SECRET_KEY` to push edits to Supabase.",
+				},
+				{ status: 400 },
+			);
+		}
+		const snapshot = await loadSiteContent(env.DB);
+		const syncRes = await syncAllContentToSupabase(env, snapshot);
+		if (!syncRes.ok) {
+			return Response.json({ error: syncRes.reason || "Supabase sync failed." }, { status: 502 });
+		}
+		await setD1SyncPending(env.DB, false);
+		return Response.json({ ok: true, syncedToSupabase: true });
 	}
 
 	if (path === "/api/admin/settings" && method === "PUT") {
@@ -147,7 +246,8 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 			return Response.json({ error: "Missing settings payload." }, { status: 400 });
 		}
 		const updated = await updateSettingsBatch(env.DB, body.settings);
-		return Response.json({ ok: true, updated });
+		const sync = await finalizeAdminWrite(request, env);
+		return Response.json({ ok: true, updated, ...sync });
 	}
 
 	if (path === "/api/admin/password" && method === "PUT") {
@@ -170,7 +270,8 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 
 	if (path === "/api/admin/reset" && method === "POST") {
 		await resetAllContentToDefaults(env.DB);
-		return Response.json({ ok: true });
+		const sync = await finalizeAdminWrite(request, env);
+		return Response.json({ ok: true, ...sync });
 	}
 
 	const itemMatch = path.match(/^\/api\/admin\/items\/([a-z_]+)(?:\/(\d+))?$/);
@@ -183,7 +284,8 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 
 		if (method === "DELETE" && idParam && idParam > 0) {
 			await deleteRowById(env.DB, table, idParam);
-			return Response.json({ ok: true });
+			const sync = await finalizeAdminWrite(request, env);
+			return Response.json({ ok: true, ...sync });
 		}
 
 		if (method === "POST") {
@@ -291,7 +393,8 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 					});
 					break;
 			}
-			return Response.json({ ok: true });
+			const sync = await finalizeAdminWrite(request, env);
+			return Response.json({ ok: true, ...sync });
 		}
 	}
 
@@ -299,17 +402,34 @@ async function handleAdminApi(request: Request, url: URL, env: Env): Promise<Res
 }
 
 export default {
-	async fetch(request: Request, env: Env): Promise<Response> {
+	async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
 		try {
 			if (url.pathname === "/api/health") {
 				await ensureInitialized(env.DB);
-				const probe = await env.DB.prepare(
-					"SELECT COUNT(*) AS settingsCount FROM site_settings",
-				).first<{
-					settingsCount: number;
-				}>();
-				return Response.json({ ok: true, settingsCount: probe?.settingsCount ?? 0 });
+				const [probe, d1SyncPending, supabaseHealth] = await Promise.all([
+					env.DB.prepare("SELECT COUNT(*) AS settingsCount FROM site_settings").first<{
+						settingsCount: number;
+					}>(),
+					isD1SyncPending(env.DB),
+					probeSupabaseHealth(env),
+				]);
+				const d1Ok = (probe?.settingsCount ?? 0) > 0;
+				return Response.json(
+					{
+						ok: d1Ok || supabaseHealth.ok,
+						architecture: "hybrid-edge-cache-supabase-d1",
+						settingsCount: probe?.settingsCount ?? supabaseHealth.settingsCount,
+						edgeCacheEnabled: getEdgeCache() !== null,
+						d1: {
+							ok: d1Ok,
+							settingsCount: probe?.settingsCount ?? 0,
+							syncPending: d1SyncPending,
+						},
+						supabase: supabaseHealth,
+					},
+					{ headers: { "Cache-Control": "no-store" } },
+				);
 			}
 
 			if (url.pathname.startsWith("/api/admin/")) {
@@ -332,9 +452,40 @@ export default {
 
 			const pageSlug = PAGE_ROUTES[url.pathname];
 			if (pageSlug && (request.method === "GET" || request.method === "HEAD")) {
-				const content = await loadSiteContent(env.DB);
+				const cache = getEdgeCache();
+				const cacheKey = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
+				if (cache) {
+					const cached = await cache.match(cacheKey);
+					if (cached) {
+						const hitHeaders = new Headers(cached.headers);
+						hitHeaders.set("X-Hybrid-Cache", "HIT");
+						return new Response(request.method === "HEAD" ? null : cached.body, {
+							status: cached.status,
+							headers: hitHeaders,
+						});
+					}
+				}
+
+				const { content, source } = await loadHybridSiteContent(env);
 				const html = renderPage(pageSlug, content);
-				return htmlResponse(html, 200);
+				const headers = new Headers({
+					"Content-Type": "text/html; charset=utf-8",
+					"Cache-Control": "public, max-age=30, s-maxage=300, stale-while-revalidate=60",
+					"X-Hybrid-Cache": cache ? "MISS" : "BYPASS",
+					"X-Hybrid-Source": source,
+				});
+
+				if (cache) {
+					const toCache = new Response(html, { status: 200, headers });
+					const putPromise = cache.put(cacheKey, toCache);
+					if (ctx) {
+						ctx.waitUntil(putPromise);
+					} else {
+						await putPromise;
+					}
+				}
+
+				return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
 			}
 
 			const assetResponse = await env.ASSETS.fetch(request);

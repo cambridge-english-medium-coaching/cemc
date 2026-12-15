@@ -77,6 +77,15 @@ export interface TestimonialItem {
 	sort_order: number;
 }
 
+export type HybridDataSource = "supabase" | "d1-authoritative" | "d1-fallback";
+
+export interface HybridStatus {
+	supabaseReadConfigured: boolean;
+	supabaseWriteConfigured: boolean;
+	d1SyncPending: boolean;
+	edgeCacheEnabled: boolean;
+}
+
 export interface SiteContent {
 	settings: Record<string, string>;
 	settingRows: SiteSettingRow[];
@@ -87,4 +96,5 @@ export interface SiteContent {
 	contactItems: ContactItem[];
 	tutorials: TutorialItem[];
 	testimonials: TestimonialItem[];
+	hybrid?: HybridStatus;
 }

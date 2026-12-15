@@ -44,12 +44,27 @@ describe("CEMC cloned site & D1 content editor", () => {
 		}
 	});
 
-	it("returns health check and enforces admin authentication", async () => {
+	it("returns hybrid health check and enforces admin authentication", async () => {
 		const health = await exports.default.fetch("https://example.com/api/health");
 		expect(health.status).toBe(200);
-		const healthJson = (await health.json()) as { ok: boolean; settingsCount: number };
+		const healthJson = (await health.json()) as {
+			ok: boolean;
+			architecture: string;
+			settingsCount: number;
+			d1: { ok: boolean; settingsCount: number };
+			supabase: { configured: boolean };
+		};
 		expect(healthJson.ok).toBe(true);
+		expect(healthJson.architecture).toBe("hybrid-edge-cache-supabase-d1");
 		expect(healthJson.settingsCount).toBeGreaterThan(20);
+		expect(healthJson.d1.ok).toBe(true);
+		expect(healthJson.supabase.configured).toBe(true);
+
+		const firstServices = await exports.default.fetch("https://example.com/services");
+		expect(firstServices.status).toBe(200);
+		const cachedServices = await exports.default.fetch("https://example.com/services");
+		expect(cachedServices.status).toBe(200);
+		expect(cachedServices.headers.get("X-Hybrid-Cache")).toBe("HIT");
 
 		const unauth = await exports.default.fetch("https://example.com/api/admin/content");
 		expect(unauth.status).toBe(401);

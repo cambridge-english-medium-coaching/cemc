@@ -107,6 +107,34 @@ function buildSeedStatements(db: D1Database): D1PreparedStatement[] {
 	return stmts;
 }
 
+const HYBRID_SYNC_PENDING_KEY = "hybrid_sync_pending";
+
+export async function isD1SyncPending(db: D1Database): Promise<boolean> {
+	try {
+		const row = await db
+			.prepare("SELECT value FROM admin_config WHERE key = ?")
+			.bind(HYBRID_SYNC_PENDING_KEY)
+			.first<{ value: string }>();
+		return row?.value === "1";
+	} catch (error) {
+		const msg = error instanceof Error ? error.message : String(error);
+		if (msg.toLowerCase().includes("no such table")) {
+			await ensureInitialized(db);
+			return false;
+		}
+		throw error;
+	}
+}
+
+export async function setD1SyncPending(db: D1Database, pending: boolean): Promise<void> {
+	await db
+		.prepare(
+			"INSERT INTO admin_config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+		)
+		.bind(HYBRID_SYNC_PENDING_KEY, pending ? "1" : "0")
+		.run();
+}
+
 /** Idempotently create missing tables and populate baseline LimestoneBD data. */
 export async function ensureInitialized(db: D1Database): Promise<void> {
 	await db.batch(SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)));

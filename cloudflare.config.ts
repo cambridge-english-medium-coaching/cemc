@@ -32,6 +32,8 @@ export default defineConfig({
 		env: {
 			DB: bindings.d1({ id: "8a2f9032-10ac-4cbe-9909-1798439b5b50" }),
 			ASSETS: bindings.assets(),
+			SUPABASE_URL: bindings.text("https://iwmijzkrvnhdbnvrstkd.supabase.co"),
+			SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_Tds1JivJqa3mpO6PM3JpgA_BkuH4zmR"),
 		},
 	},
 });
