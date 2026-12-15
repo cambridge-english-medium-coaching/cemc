@@ -215,6 +215,33 @@ body.host_version .first-section .lead {
 	gap: 14px;
 }
 
+@media (max-width: 767px) {
+	.hero-cta-group {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+		width: 100%;
+	}
+
+	.first-section .big-tagline .hero-cta-group a.hover-btn-new {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		padding: 0 8px;
+		font-size: 13px;
+		line-height: 44px;
+		text-align: center;
+		white-space: nowrap;
+	}
+}
+
+@media (max-width: 359px) {
+	.hero-cta-group {
+		grid-template-columns: 1fr;
+	}
+}
+
 .hover-btn-new,
 .big-tagline a.hover-btn-new {
 	background: var(--cemc-black) !important;

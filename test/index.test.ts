@@ -30,6 +30,17 @@ describe("CEMC cloned site & D1 content editor", () => {
 			expect(html).not.toContain("© 2018");
 		}
 
+		const resHome = await exports.default.fetch("https://example.com/");
+		const homeHtml = await resHome.text();
+		const idxAdmission = homeHtml.indexOf("<span>ADMISSION</span>");
+		const idxTutor = homeHtml.indexOf("<span>BECOME A TUTOR</span>");
+		const idxContact = homeHtml.indexOf("<span>Contact Us</span>");
+		const idxReadMore = homeHtml.indexOf("<span>Read More</span>");
+		expect(idxAdmission).toBeGreaterThan(-1);
+		expect(idxTutor).toBeGreaterThan(idxAdmission);
+		expect(idxContact).toBeGreaterThan(idxTutor);
+		expect(idxReadMore).toBeGreaterThan(idxContact);
+
 		const redirects: Array<[string, string]> = [
 			["https://example.com/index.html", "https://example.com/"],
 			["https://example.com/index", "https://example.com/"],

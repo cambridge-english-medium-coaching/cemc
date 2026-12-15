@@ -381,14 +381,6 @@ export function renderIndexPage(content: SiteContent): string {
 	);
 	const heroButtons: Array<[string, string]> = [
 		[
-			s(content, "hero_btn1_text", "Contact Us"),
-			resolveNavHref(s(content, "hero_btn1_url", "/contact"), "/contact"),
-		],
-		[
-			s(content, "hero_btn2_text", "Read More"),
-			resolveNavHref(s(content, "hero_btn2_url", "#"), "#"),
-		],
-		[
 			s(content, "hero_btn3_text", "ADMISSION"),
 			resolveNavHref(
 				s(content, "hero_btn3_url", "https://forms.gle/PiA5Tod65Re4V3bv6"),
@@ -401,6 +393,14 @@ export function renderIndexPage(content: SiteContent): string {
 				s(content, "hero_btn4_url", "https://forms.gle/8xPRpFU5N3kovArV6"),
 				"https://forms.gle/8xPRpFU5N3kovArV6",
 			),
+		],
+		[
+			s(content, "hero_btn1_text", "Contact Us"),
+			resolveNavHref(s(content, "hero_btn1_url", "/contact"), "/contact"),
+		],
+		[
+			s(content, "hero_btn2_text", "Read More"),
+			resolveNavHref(s(content, "hero_btn2_url", "#"), "#"),
 		],
 	];
 	const buttonsHtml = heroButtons
